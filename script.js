@@ -13,88 +13,7 @@ const supabaseClient = supabase.createClient(
    PRODUCTS
 ========================================================= */
 
-let products = [
-  {
-    id: 1,
-    name: "Premium Product One",
-    cat: "Featured",
-    price: 1290,
-    old: 1690,
-    discount: 24,
-    icon: "👜",
-    rating: "★★★★★"
-  },
-  {
-    id: 2,
-    name: "Classic Product Two",
-    cat: "New Arrivals",
-    price: 890,
-    old: 1190,
-    discount: 25,
-    icon: "👕",
-    rating: "★★★★★"
-  },
-  {
-    id: 3,
-    name: "Modern Product Three",
-    cat: "Best Sellers",
-    price: 1490,
-    old: 1990,
-    discount: 25,
-    icon: "⌚",
-    rating: "★★★★☆"
-  },
-  {
-    id: 4,
-    name: "Everyday Product Four",
-    cat: "Featured",
-    price: 690,
-    old: 850,
-    discount: 19,
-    icon: "🎧",
-    rating: "★★★★★"
-  },
-  {
-    id: 5,
-    name: "Premium Product Five",
-    cat: "New Arrivals",
-    price: 1790,
-    old: 2190,
-    discount: 18,
-    icon: "👟",
-    rating: "★★★★☆"
-  },
-  {
-    id: 6,
-    name: "Special Product Six",
-    cat: "Best Sellers",
-    price: 990,
-    old: 1290,
-    discount: 23,
-    icon: "🕶️",
-    rating: "★★★★★"
-  },
-  {
-    id: 7,
-    name: "Simple Product Seven",
-    cat: "Featured",
-    price: 590,
-    old: 750,
-    discount: 21,
-    icon: "🎒",
-    rating: "★★★★☆"
-  },
-  {
-    id: 8,
-    name: "Limited Product Eight",
-    cat: "Offers",
-    price: 1190,
-    old: 1590,
-    discount: 25,
-    icon: "💄",
-    rating: "★★★★★"
-  }
-];
+let products = [];
 /* =========================
    LOAD PRODUCTS FROM SUPABASE
 ========================= */
@@ -108,10 +27,22 @@ async function loadProductsFromSupabase() {
 
     if (error) {
       console.error("Supabase products error:", error);
+      products = [];
+      categories.splice(0, categories.length, "All Products");
+      renderCategories();
+      renderProducts();
+      saveCart();
       return;
     }
 
     if (!Array.isArray(data) || data.length === 0) {
+      products = [];
+      categories.splice(0, categories.length, "All Products");
+      cart = [];
+      localStorage.setItem("cart", "[]");
+      renderCategories();
+      renderProducts();
+      saveCart();
       return;
     }
 
@@ -150,12 +81,37 @@ async function loadProductsFromSupabase() {
 
     products.push(...databaseProducts);
 
+    /* Keep only active database products in the cart.
+       Convert IDs from the old duplicate loader to one canonical ID.
+       For duplicate legacy representations of the same product, keep one quantity. */
+    const validIds = new Set(databaseProducts.map(product => String(product.id)));
+    const reconciledCart = new Map();
+
+    cart.forEach(item => {
+      let itemId = item.id;
+      if (typeof itemId === "string" && itemId.startsWith("supabase-")) {
+        itemId = -Number(itemId.slice("supabase-".length));
+      }
+
+      const canonicalId = String(itemId);
+      if (!validIds.has(canonicalId)) return;
+
+      const qty = Math.max(1, Number(item.qty) || 1);
+      const previous = reconciledCart.get(canonicalId);
+      reconciledCart.set(canonicalId, {
+        id: Number(itemId),
+        qty: previous ? Math.max(previous.qty, qty) : qty
+      });
+    });
+
+    cart = Array.from(reconciledCart.values());
+    localStorage.setItem("cart", JSON.stringify(cart));
+    saveCart();
+
     /* Add new categories automatically */
+    categories.splice(0, categories.length, "All Products");
     databaseProducts.forEach(product => {
-      if (
-        product.cat &&
-        !categories.includes(product.cat)
-      ) {
+      if (product.cat && !categories.includes(product.cat)) {
         categories.push(product.cat);
       }
     });
@@ -173,10 +129,7 @@ async function loadProductsFromSupabase() {
 ========================================================= */
 
 const categories = [
-  "All Products",
-  "New Arrivals",
-  "Best Sellers",
-  "Featured"
+  "All Products"
 ];
 
 
@@ -767,9 +720,11 @@ function filterCategory(c) {
 
 function addToCart(id) {
 
+  id = Number(id);
+
   const item =
     cart.find(
-      x => x.id === id
+      x => Number(x.id) === id
     );
 
 
@@ -1273,6 +1228,9 @@ function openCheckout(
   items = cart
 ) {
 
+  const cartDrawer = document.querySelector("#cartDrawer");
+  if (cartDrawer) cartDrawer.classList.add("hidden");
+
   if (
     !Array.isArray(items) ||
     !items.length
@@ -1396,46 +1354,6 @@ function openCheckout(
         <span style="float:right;">
           ${money(total)}
         </span>
-
-      </div>
-
-
-      <!-- CALL US -->
-
-      <div
-        style="
-          margin:18px 0;
-          padding:14px 16px;
-          background:#fff7e6;
-          border:2px solid #ffb000;
-          border-radius:10px;
-        "
-      >
-
-        <div
-          style="
-            font-size:13px;
-            font-weight:700;
-            margin-bottom:5px;
-          "
-        >
-          Need Help? Call Us
-        </div>
-
-
-        <a
-          href="tel:01867646346"
-          style="
-            display:inline-block;
-            font-size:20px;
-            font-weight:800;
-            color:#d97700;
-            text-decoration:none;
-            letter-spacing:.5px;
-          "
-        >
-          📞 01867646346
-        </a>
 
       </div>
 
@@ -2849,76 +2767,7 @@ loadProductsFromSupabase();
 
 
   /* Run after checkout opens */
-/* ================================
-   RM ONLINE SHOP - SUPABASE PRODUCT SYNC
-   Loads all active products from Supabase
-================================ */
 
-async function syncSupabaseProductsToWebsite() {
-  try {
-    const { data, error } = await supabaseClient
-      .from("products")
-      .select("*")
-      .eq("active", true)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      console.error("Supabase Product Error:", error);
-      return;
-    }
-
-    if (!data || data.length === 0) {
-      console.log("No active Supabase products found.");
-      return;
-    }
-
-    const supabaseProducts = data.map(function (p) {
-      const price = Number(p.price || 0);
-      const oldPrice = Number(p.old_price || 0);
-
-      const discount =
-        oldPrice > price
-          ? Math.round(((oldPrice - price) / oldPrice) * 100)
-          : 0;
-
-      return {
-        id: "supabase-" + p.id,
-        name: p.name || "Product",
-        cat: p.category || "All Products",
-        price: price,
-        old: oldPrice,
-        discount: discount,
-        icon: p.image_url
-          ? '<img src="' + p.image_url + '" alt="' +
-            (p.name || "Product") +
-            '" style="width:100%;height:100%;object-fit:contain;">'
-          : "🛍️",
-        rating: "★★★★★",
-        description: p.description || "",
-        stock: Number(p.stock || 0)
-      };
-    });
-
-    /* Keep the existing products and add Supabase products */
-    products = products.filter(function (product) {
-      return !String(product.id).startsWith("supabase-");
-    });
-
-    products.push.apply(products, supabaseProducts);
-
-    renderProducts();
-
-    console.log(
-      "Supabase products loaded:",
-      supabaseProducts.length
-    );
-
-  } catch (err) {
-    console.error("Product Sync Error:", err);
-  }
-}
-
-syncSupabaseProductsToWebsite();
   const oldOpenCheckout =
     openCheckout;
 
