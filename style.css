@@ -29,3 +29,19 @@ footer{background:#142a34}footer a{color:#c5d1d4}footer p{color:#aebdc1}
 .rm-call-highlight{background:#fff8e9!important;border-color:#e9c77e!important}
 @media(max-width:700px){.header{gap:12px;padding:13px 4%}.hero{min-height:unset}.hero h1{letter-spacing:-1.2px}.section{padding:48px 5%}.contact{padding:42px 6%}.contact-actions{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* Customer support call button */
+.contact-actions .rm-contact-call {
+  display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:4px; min-width:190px; padding:14px 22px; border-radius:12px;
+  background:#123b35; color:#fff; text-decoration:none;
+  animation:rmContactPulse 1.8s ease-in-out infinite;
+}
+.contact-actions .rm-contact-call strong { font-size:17px; letter-spacing:.7px; }
+.contact-actions .rm-contact-call span { font-size:14px; font-weight:700; }
+@keyframes rmContactPulse {
+  0%,100% { transform:scale(1); box-shadow:0 4px 12px #123b3525; }
+  50% { transform:scale(1.035); box-shadow:0 7px 20px #d9770040; }
+}
+@media(prefers-reduced-motion:reduce) { .contact-actions .rm-contact-call { animation:none; } }
