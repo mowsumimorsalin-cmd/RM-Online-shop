@@ -851,11 +851,15 @@ function renderCart() {
 
 
   box.innerHTML =
-    cart.map(x => {
+    `
+      <p style="margin:0 0 12px;font-weight:700;color:#333;">
+        Added products (${cart.length})
+      </p>
+    ` + cart.map(x => {
 
       const p =
         products.find(
-          p => p.id === x.id
+          p => Number(p.id) === Number(x.id)
         );
 
 
@@ -883,11 +887,13 @@ function renderCart() {
               ${p.name}
             </b>
 
-
             <div>
-              ${money(p.price)}
+              Unit Price: ${money(p.price)}
             </div>
 
+            <div>
+              Subtotal: <strong>${money(p.price * x.qty)}</strong>
+            </div>
 
             <div class="qty">
 
@@ -946,7 +952,7 @@ function changeQty(id, n) {
 
   const item =
     cart.find(
-      x => x.id === id
+      x => Number(x.id) === Number(id)
     );
 
 
@@ -959,7 +965,7 @@ function changeQty(id, n) {
 
       cart =
         cart.filter(
-          y => y.id !== id
+          y => Number(y.id) !== Number(id)
         );
 
     }
@@ -980,7 +986,7 @@ function removeItem(id) {
 
   cart =
     cart.filter(
-      x => x.id !== id
+      x => Number(x.id) !== Number(id)
     );
 
 
@@ -1023,7 +1029,7 @@ function openProduct(id) {
 
   const p =
     products.find(
-      x => x.id === id
+      x => Number(x.id) === Number(id)
     );
 
 
@@ -1144,7 +1150,7 @@ function getCheckoutTotal(
 
       const p =
         products.find(
-          p => p.id === item.id
+          p => Number(p.id) === Number(item.id)
         );
 
 
@@ -1264,7 +1270,7 @@ function openCheckout(
 
         const p =
           products.find(
-            p => p.id === item.id
+            p => Number(p.id) === Number(item.id)
           );
 
 
@@ -1404,7 +1410,11 @@ function openCheckout(
         <input
           id="customerPhone"
           type="tel"
-          placeholder="01XXXXXXXXX"
+          inputmode="numeric"
+          maxlength="11"
+          minlength="11"
+          pattern="01[3-9][0-9]{8}"
+          placeholder="01XXXXXXXXX (11 digits)"
           autocomplete="tel"
           required
           style="
@@ -1797,6 +1807,22 @@ async function submitOrder(
   }
 
 
+  /* Validate the customer's own Bangladesh mobile number.
+     The shop hotline is a separate contact number. */
+  const normalizedPhone = phone.replace(/[^0-9]/g, "");
+  if (!/^01[3-9][0-9]{8}$/.test(normalizedPhone)) {
+    message.textContent =
+      "সঠিক বাংলাদেশি মোবাইল নম্বর দিন। নম্বরটি 01 দিয়ে শুরু হতে হবে এবং মোট ১১ ডিজিট হতে হবে।";
+    const phoneInput = document.querySelector("#customerPhone");
+    if (phoneInput) {
+      phoneInput.focus();
+      phoneInput.setCustomValidity("Enter a valid 11-digit Bangladesh mobile number.");
+      phoneInput.reportValidity();
+      phoneInput.setCustomValidity("");
+    }
+    return;
+  }
+
   if (
     !currentCheckoutItems.length
   ) {
@@ -1891,7 +1917,7 @@ async function submitOrder(
 
         const p =
           products.find(
-            p => p.id === item.id
+            p => Number(p.id) === Number(item.id)
           );
 
 
@@ -1937,7 +1963,7 @@ async function submitOrder(
       .insert({
         order_number: orderNumber,
         customer_name: name,
-        phone: phone,
+        phone: normalizedPhone,
         address: completeAddress,
         products: orderProducts,
         total: grandTotal,
