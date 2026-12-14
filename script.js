@@ -1946,9 +1946,7 @@ async function submitOrder(
 
 
   const deliveryCharge =
-    validDistrict
-      ? getDeliveryCharge(validDistrict)
-      : 0;
+    getDeliveryCharge(validDistrict || "");
 
 
   const grandTotal =
@@ -2413,7 +2411,7 @@ loadProductsFromSupabase();
       findDistrict(district);
 
     if (!validDistrict) {
-      return 0;
+      return 120;
     }
 
     return normalizeText(validDistrict) === "dhaka"
@@ -2472,7 +2470,7 @@ loadProductsFromSupabase();
     const selectedText =
       district
         ? `${district} delivery charge: ${money(deliveryCharge)}`
-        : "Please select your district";
+        : "No district selected: Outside Dhaka charge assumed ৳120";
 
 
     deliveryBox.querySelector(
