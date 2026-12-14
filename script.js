@@ -373,7 +373,7 @@ function findDistrict(input) {
 function getDeliveryCharge(district) {
   const validDistrict = findDistrict(district);
 
-  if (!validDistrict) {
+  if (district && !validDistrict) {
     return 0;
   }
 
@@ -1870,9 +1870,7 @@ async function submitOrder(
   if (
     !name ||
     !phone ||
-    !address ||
-    !district ||
-    !thana
+    !address
   ) {
 
     message.textContent =
@@ -1906,7 +1904,7 @@ async function submitOrder(
   if (!validDistrict) {
 
     message.textContent =
-      "Please select a valid district from the list.";
+      "Please select a valid district from the list, or leave it blank.";
 
     return;
 
@@ -1916,9 +1914,9 @@ async function submitOrder(
   /* Validate Thana */
 
   const availableThanas =
-    getThanaListForDistrict(
-      district
-    );
+    validDistrict
+      ? getThanaListForDistrict(validDistrict)
+      : [];
 
 
   const validThana =
@@ -1930,6 +1928,7 @@ async function submitOrder(
 
 
   if (
+    thana &&
     availableThanas.length &&
     !validThana
   ) {
@@ -1949,9 +1948,9 @@ async function submitOrder(
 
 
   const deliveryCharge =
-    getDeliveryCharge(
-      district
-    );
+    validDistrict
+      ? getDeliveryCharge(validDistrict)
+      : 0;
 
 
   const grandTotal =
@@ -2000,9 +1999,9 @@ async function submitOrder(
 
   const completeAddress = [
 
-    `District: ${validDistrict}`,
+    validDistrict ? `District: ${validDistrict}` : "",
 
-    `Thana / Upazila: ${thana}`,
+    thana ? `Thana / Upazila: ${thana}` : "",
 
     `Full Address: ${address}`,
 
@@ -2017,58 +2016,36 @@ async function submitOrder(
      SAVE GRAND TOTAL TO SUPABASE
   ======================================================= */
 
-  const {
-    error
-  } = await supabaseClient
-    .from("orders")
-    .insert({
+  try {
 
-      order_number:
-        orderNumber,
+    const orderRequest = supabaseClient
+      .from("orders")
+      .insert({
+        order_number: orderNumber,
+        customer_name: name,
+        phone: phone,
+        address: completeAddress,
+        products: orderProducts,
+        total: grandTotal,
+        status: "new"
+      });
 
-      customer_name:
-        name,
-
-      phone:
-        phone,
-
-      address:
-        completeAddress,
-
-      products:
-        orderProducts,
-
-      total:
-        grandTotal,
-
-      status:
-        "new"
-
+    const timeoutRequest = new Promise((_, reject) => {
+      setTimeout(() => reject(new Error("The server did not respond within 20 seconds.")), 20000);
     });
 
+    const { error } = await Promise.race([orderRequest, timeoutRequest]);
+    if (error) throw error;
 
-  if (error) {
+  } catch (error) {
 
-    console.error(
-      "Order submission error:",
-      error
-    );
+    console.error("Order submission error:", error);
+    message.textContent = error && error.message
+      ? "Order could not be confirmed: " + error.message + ". Check the Admin Panel before trying again."
+      : "Order could not be confirmed. Check the Admin Panel before trying again.";
 
-
-    message.innerHTML = `
-      Order could not be submitted.
-      Please try again.
-    `;
-
-
-    button.disabled =
-      false;
-
-
-    button.textContent =
-      "Submit Order";
-
-
+    button.disabled = false;
+    button.textContent = "Submit Order";
     return;
 
   }
@@ -2566,10 +2543,9 @@ loadProductsFromSupabase();
           }
 
 
-          /* District is required for delivery charge */
-
-          districtInput.required =
-            true;
+          /* District and Thana are optional. */
+          districtInput.required = false;
+          if (thanaInput) thanaInput.required = false;
 
 
           /* -------------------------------------------------
@@ -2737,280 +2713,46 @@ loadProductsFromSupabase();
 
 
   /* -------------------------------------------------------
-     MAKE SUPABASE SAVE GRAND TOTAL
-     Existing order system remains unchanged.
-  ------------------------------------------------------- */
-
-  const rmOriginalFrom =
-    supabaseClient.from.bind(
-      supabaseClient
-    );
-
-
-  supabaseClient.from =
-    function (table) {
-
-      const query =
-        rmOriginalFrom(table);
-
-
-      if (
-        table !== "orders"
-      ) {
-        return query;
-      }
-
-
-      const rmOriginalInsert =
-        query.insert.bind(
-          query
-        );
-
-
-      query.insert =
-        function (values, options) {
-
-          const districtInput =
-            document.querySelector(
-              "#customerDistrict"
-            );
-
-
-          const district =
-            districtInput
-              ? districtInput.value.trim()
-              : "";
-
-
-          const deliveryCharge =
-            rmGetDeliveryCharge(
-              district
-            );
-
-
-          if (
-            values &&
-            !Array.isArray(values)
-          ) {
-
-            const productTotal =
-              Number(
-                values.total || 0
-              );
-
-
-            const grandTotal =
-              productTotal +
-              deliveryCharge;
-
-
-            values = {
-
-              ...values,
-
-              total:
-                grandTotal,
-
-              address:
-                `${values.address || ""}
-Delivery Charge: ${money(deliveryCharge)}
-Grand Total: ${money(grandTotal)}`
-
-            };
-
-          }
-
-
-          return rmOriginalInsert(
-            values,
-            options
-          );
-
-        };
-
-
-      return query;
-
-    };
-
-
-  /* -------------------------------------------------------
      TOP + BOTTOM CALL US HIGHLIGHT
   ------------------------------------------------------- */
 
   function rmAddCallHighlights() {
+    if (document.querySelector("#rmCallFloating")) return;
 
-    if (
-      document.querySelector(
-        "#rmCallTop"
-      )
-    ) {
-      return;
-    }
-
-
-    /* CSS */
-
-    const style =
-      document.createElement(
-        "style"
-      );
-
-
+    const style = document.createElement("style");
     style.textContent = `
-
-      @keyframes rmPhonePulse {
-
-        0% {
-          transform:scale(1);
-          box-shadow:0 0 0 0 rgba(255,176,0,.55);
-        }
-
-        50% {
-          transform:scale(1.03);
-          box-shadow:0 0 0 9px rgba(255,176,0,0);
-        }
-
-        100% {
-          transform:scale(1);
-          box-shadow:0 0 0 0 rgba(255,176,0,0);
-        }
-
+      @keyframes rmCallPulse {
+        0%, 100% { transform:translateY(0) scale(1); box-shadow:0 5px 18px rgba(0,0,0,.18); }
+        50% { transform:translateY(-3px) scale(1.035); box-shadow:0 8px 24px rgba(217,119,0,.35); }
       }
-
-
-      .rm-call-highlight {
-
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        gap:9px;
-
-        width:100%;
-        box-sizing:border-box;
-
-        padding:8px 12px;
-
-        background:#fff3cd;
-        border-top:2px solid #ffb000;
-        border-bottom:2px solid #ffb000;
-
-        font-weight:800;
-        text-align:center;
-
-        position:relative;
-        z-index:9998;
-
+      #rmCallFloating {
+        position:fixed; right:18px; bottom:20px; z-index:99999;
+        display:flex; align-items:center; gap:10px; padding:11px 16px;
+        border-radius:999px; background:#123b35; color:#fff;
+        text-decoration:none; font-family:Arial,sans-serif;
+        box-shadow:0 5px 18px rgba(0,0,0,.18);
+        animation:rmCallPulse 1.7s ease-in-out infinite;
       }
-
-
-      .rm-call-highlight a {
-
-        color:#d97700;
-        text-decoration:none;
-        font-size:18px;
-        font-weight:900;
-
+      #rmCallFloating .rm-call-label { display:block; font-size:15px; font-weight:900; letter-spacing:.5px; }
+      #rmCallFloating .rm-call-number { display:block; font-size:12px; font-weight:700; opacity:.95; margin-top:2px; }
+      #rmCallFloating .rm-call-icon { font-size:23px; line-height:1; }
+      @media(max-width:600px) {
+        #rmCallFloating { right:12px; bottom:12px; padding:10px 14px; }
+        #rmCallFloating .rm-call-label { font-size:14px; }
       }
-
-
-      .rm-call-highlight .rm-phone-number {
-
-        animation:
-          rmPhonePulse 1.8s infinite;
-
-        display:inline-block;
-
-        padding:2px 7px;
-
-        border-radius:7px;
-
-      }
-
+      @media(prefers-reduced-motion:reduce) { #rmCallFloating { animation:none; } }
     `;
+    document.head.appendChild(style);
 
-
-    document.head.appendChild(
-      style
-    );
-
-
-    /* TOP */
-
-    const top =
-      document.createElement(
-        "div"
-      );
-
-
-    top.id =
-      "rmCallTop";
-
-
-    top.className =
-      "rm-call-highlight";
-
-
-    top.innerHTML = `
-
-      📞 Call Us:
-
-      <a
-        href="tel:01867646346"
-      >
-        <span
-          class="rm-phone-number"
-        >
-          01867646346
-        </span>
-      </a>
-
+    const call = document.createElement("a");
+    call.id = "rmCallFloating";
+    call.href = "tel:01867646346";
+    call.setAttribute("aria-label", "Call RM Online Shop at 01867646346");
+    call.innerHTML = `
+      <span class="rm-call-icon" aria-hidden="true">☎</span>
+      <span><span class="rm-call-label">CALL NOW</span><span class="rm-call-number">01867646346</span></span>
     `;
-
-
-    document.body.insertBefore(
-      top,
-      document.body.firstChild
-    );
-
-
-    /* BOTTOM */
-
-    const bottom =
-      document.createElement(
-        "div"
-      );
-
-
-    bottom.id =
-      "rmCallBottom";
-
-
-    bottom.className =
-      "rm-call-highlight";
-
-
-    bottom.innerHTML = `
-
-      📞 Need Help?
-
-      <a
-        href="tel:01867646346"
-      >
-        <span
-          class="rm-phone-number"
-        >
-          01867646346
-        </span>
-      </a>
-
-    `;
-
-
-    document.body.appendChild(
-      bottom
-    );
-
+    document.body.appendChild(call);
   }
 
 
