@@ -126,7 +126,7 @@ async function loadProductsFromSupabase() {
           : 0;
 
       const image = product.image_url
-        ? `<img src="${product.image_url}" alt="${product.name}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">`
+        ? `<img src="${product.image_url}" alt="${product.name}" style="width:100%;height:100%;object-fit:contain;border-radius:12px;">`
         : "🛍️";
 
       return {
@@ -3153,7 +3153,7 @@ async function syncSupabaseProductsToWebsite() {
         icon: p.image_url
           ? '<img src="' + p.image_url + '" alt="' +
             (p.name || "Product") +
-            '" style="width:100%;height:100%;object-fit:cover;">'
+            '" style="width:100%;height:100%;object-fit:contain;">'
           : "🛍️",
         rating: "★★★★★",
         description: p.description || "",
