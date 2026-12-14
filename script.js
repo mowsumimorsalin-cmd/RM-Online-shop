@@ -1546,7 +1546,6 @@ function openCheckout(
           list="districtList"
           placeholder="Type or select district"
           autocomplete="address-level1"
-          required
           style="
             width:100%;
             padding:12px;
@@ -1602,7 +1601,6 @@ function openCheckout(
           list="thanaList"
           placeholder="Select district first, then type/select thana"
           autocomplete="address-level2"
-          required
           style="
             width:100%;
             padding:12px;
@@ -1901,7 +1899,7 @@ async function submitOrder(
     );
 
 
-  if (!validDistrict) {
+  if (district && !validDistrict) {
 
     message.textContent =
       "Please select a valid district from the list, or leave it blank.";
