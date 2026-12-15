@@ -1519,6 +1519,8 @@ function renderOrders(
 
           <th>View</th>
 
+          <th>Delete</th>
+
         </tr>
 
       </thead>
@@ -1737,6 +1739,16 @@ function renderOrders(
 
           </td>
 
+          <td>
+
+            ${String(order.status || "").toLowerCase() === "cancelled" ? `
+              <button class="delete-order-btn" data-delete-id="${escapeHtml(order.id)}" style="background:#b42318;color:#fff;padding:8px 10px;font-size:12px;">
+                🗑 Delete
+              </button>
+            ` : "-"}
+
+          </td>
+
         </tr>
 
       `;
@@ -1826,6 +1838,15 @@ function attachOrderEvents(){
     );
 
 
+  /* DELETE CANCELLED ORDER */
+
+  document.querySelectorAll(".delete-order-btn").forEach(function(button){
+    button.addEventListener("click", async function(){
+      await deleteCancelledOrder(button.dataset.deleteId);
+    });
+  });
+
+
   /* NOTE */
 
   document
@@ -1849,6 +1870,45 @@ function attachOrderEvents(){
       }
     );
 
+}
+
+
+/* =========================
+   DELETE CANCELLED ORDER
+========================= */
+
+async function deleteCancelledOrder(orderId){
+  const order = allOrders.find(function(item){
+    return String(item.id) === String(orderId);
+  });
+  if(!order) return;
+
+  if(String(order.status || "").toLowerCase() !== "cancelled"){
+    alert("Only cancelled orders can be deleted here.");
+    return;
+  }
+
+  const ok = confirm(
+    "Are you sure you want to permanently delete this cancelled order?\n\n" +
+    "Order: " + (order.order_number || order.id) + "\n" +
+    "Customer: " + (order.customer_name || "Unknown") + "\n\n" +
+    "This action cannot be undone."
+  );
+  if(!ok) return;
+
+  try {
+    const { error } = await supabaseClient.from("orders").delete().eq("id", order.id);
+    if(error) throw error;
+
+    allOrders = allOrders.filter(function(item){
+      return String(item.id) !== String(orderId);
+    });
+    updateStats();
+    applyFilters();
+    alert("Cancelled order deleted successfully.");
+  } catch(error) {
+    alert("Order delete failed. Supabase permission may not allow deletion.\n\n" + (error.message || "Unknown error"));
+  }
 }
 
 
