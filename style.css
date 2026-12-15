@@ -45,3 +45,47 @@ footer{background:#142a34}footer a{color:#c5d1d4}footer p{color:#aebdc1}
   50% { transform:scale(1.035); box-shadow:0 7px 20px #d9770040; }
 }
 @media(prefers-reduced-motion:reduce) { .contact-actions .rm-contact-call { animation:none; } }
+
+
+/* RM Online Shop — black & gold brand identity */
+:root{--ink:#101010;--muted:#686868;--accent:#c58a16;--accent-dark:#8d5b06;--cream:#fff9ec;--line:#eadfca;--gold:#f5c34d}
+body{color:#17130b;background:#fff}
+.topbar{background:#080808;color:#f6d477;border-bottom:1px solid #8e641d}
+.header{background:#080808;border-bottom:1px solid #4b3715}
+.logo{color:#fff;gap:12px}
+.logo-mark{width:48px;height:48px;border-radius:50%;background:#080808;color:#f8ca55;border:2px solid #d99b23;box-shadow:0 0 0 3px #4b3510;font-size:17px}
+.logo-name{color:#f7f2e7;letter-spacing:1px}.logo-name b{color:#efbd4a}
+.search-wrap input{background:#fffdf8;border-color:#6e5527}
+.search-wrap button,.cart-btn b{background:#bd8110;color:#090909}
+.icon-btn,.cart-btn{background:#151515;border-color:#5d451d;color:#f8e8c2}
+.nav{background:#111;border-color:#493719}
+.nav a{color:#f4e7c8}.nav a:hover{color:#f3bf45}
+.hero{background:radial-gradient(circle at 78% 45%,#3a2b0f 0,#15120d 38%,#080808 78%);color:#fff}
+.hero h1{color:#fff}.hero p:not(.eyebrow){color:#e3d9c4}
+.eyebrow{color:#d9a536}
+.hero .primary,.primary{background:linear-gradient(135deg,#f6d36c,#b8790c);border-color:#d39a27;color:#15100a;box-shadow:0 8px 22px #d99d2933}
+.hero .primary:hover,.primary:hover{background:#e4b444;color:#100c05}
+.hero-card{background:radial-gradient(circle at 50% 35%,#292929,#050505 70%);border:3px solid #d99d2d;border-radius:50%;width:min(360px,90%);aspect-ratio:1;box-shadow:0 0 0 7px #4c3512,0 18px 60px #0009}
+.hero-emblem{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;color:#f4c44f}
+.hero-bag{font-size:66px;line-height:1.1;filter:grayscale(1) sepia(1) saturate(4)}
+.hero-rm{font-size:clamp(66px,9vw,100px);font-weight:950;letter-spacing:-7px;line-height:1;color:#f1c44f;text-shadow:2px 3px 0 #7c4e0a}
+.hero-shop{font-size:clamp(24px,3vw,34px);font-weight:800;color:#fff;font-style:italic;margin-top:4px}
+.hero-shop b{color:#f2c34e}
+.hero-swoosh{width:72%;height:12px;border-top:5px solid #e8b43c;border-radius:50%;transform:rotate(-8deg);margin-top:10px}
+.sale-badge{background:#f3c451;color:#161008;border:2px solid #fff0b5}
+.section h2,.contact h2{color:#17130b}
+.category{background:#fffaf0;border-color:#ead8b5}
+.offer-strip{background:linear-gradient(110deg,#090909,#35240a);border:1px solid #8d641e}
+.offer-strip .eyebrow{color:#f2c65a}.offer-strip p{color:#e7d9bb}
+.offer-strip .secondary{background:#f1c24c;color:#171008}
+.product{border-color:#eadfc9}.discount{background:#b77a0d;color:#fff4d6}
+.price b{color:#9a6508}.product-actions .buy{background:#17120a;border-color:#17120a;color:#f6cb62}
+.trust{background:#fff9ed;border-color:#eadfc9}
+.about-box,.contact{background:#fff8e9;border-color:#eadfc9}
+.contact .rm-contact-call{background:#111;color:#f5c44f;border:1px solid #c58a16}
+footer{background:#080808;border-top:2px solid #9c6b17}
+footer h2,footer h3{color:#f1c451}
+footer a{color:#e8ddc6}
+.rm-call-highlight{background:#fff7e5!important;border-color:#d7a33d!important}
+@media(max-width:900px){.header{background:#080808}}
+@media(max-width:560px){.hero-card{width:min(290px,85%)}.hero-bag{font-size:52px}.hero-rm{font-size:76px}}
