@@ -3729,14 +3729,28 @@ checkSession();
     box.id = "rmProductManager";
 
     box.innerHTML = `
-      <div style="
+      <details style="
         margin:25px 0;
-        padding:20px;
         background:#fff;
-        border:1px solid #ddd;
+        border:1px solid #d9e2e8;
         border-radius:14px;
         box-shadow:0 2px 8px rgba(0,0,0,.05);
+        overflow:hidden;
       ">
+        <summary style="
+          padding:17px 20px;
+          cursor:pointer;
+          font-weight:700;
+          color:#173b43;
+          background:#f3f7f6;
+          list-style-position:inside;
+        ">
+          Owner Tools — Product Management
+          <span style="display:block;margin:5px 0 0 22px;font-size:12px;font-weight:400;color:#667;">
+            Add, edit and manage store products. This section is currently under the existing shared admin login.
+          </span>
+        </summary>
+        <div style="padding:20px;">
 
         <div style="
           display:flex;
@@ -3996,8 +4010,8 @@ checkSession();
         >
           Loading products...
         </div>
-
-      </div>
+        </div>
+      </details>
     `;
 
 
