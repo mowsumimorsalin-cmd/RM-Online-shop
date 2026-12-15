@@ -3992,6 +3992,27 @@ checkSession();
           ></textarea>
 
 
+          <label>
+            Additional Product Photos (front, back, side angles)
+          </label>
+          <input
+            id="rmProductGallery"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ccc;border-radius:7px;background:#fff;"
+          >
+          <small style="display:block;color:#667;margin:5px 0 12px;">
+            Select several photos together. The first Product Image remains the main photo.
+          </small>
+
+          <label>Specifications (one item per line: Model: ...)</label>
+          <textarea
+            id="rmProductSpecifications"
+            placeholder="Model: ...&#10;Brand: ...&#10;Display: ...&#10;Material: ...&#10;Water Resistance: ..."
+            style="width:100%;box-sizing:border-box;min-height:110px;padding:10px;border:1px solid #ccc;border-radius:7px;resize:vertical;"
+          ></textarea>
+
           <label style="
             display:flex;
             align-items:center;
@@ -4120,6 +4141,9 @@ checkSession();
       document.getElementById("rmProductStock").value = "";
 
       document.getElementById("rmProductImage").value = "";
+      document.getElementById("rmProductGallery").value = "";
+      document.getElementById("rmProductGallery").value = "";
+      document.getElementById("rmProductSpecifications").value = "";
 
       document.getElementById("rmProductDescription").value = "";
 
@@ -4442,6 +4466,8 @@ checkSession();
 
       document.getElementById("rmProductDescription").value =
         product.description || "";
+      document.getElementById("rmProductSpecifications").value =
+        product.specifications || "";
 
       document.getElementById("rmProductActive").checked =
         product.active !== false;
@@ -4506,11 +4532,17 @@ checkSession();
       const description =
         document.getElementById("rmProductDescription").value.trim();
 
+      const specifications =
+        document.getElementById("rmProductSpecifications").value.trim();
+
       const active =
         document.getElementById("rmProductActive").checked;
 
       const file =
         document.getElementById("rmProductImage").files[0];
+
+      const galleryFiles =
+        Array.from(document.getElementById("rmProductGallery").files || []);
 
 
       if (!name) {
@@ -4541,89 +4573,47 @@ checkSession();
       try {
 
         let imageUrl = "";
-
-
-        /* =========================
-           GET OLD IMAGE WHEN EDITING
-        ========================= */
+        let imageGallery = [];
 
         if (id) {
-
           const { data: oldProduct, error: oldError } =
             await supabaseClient
               .from("products")
-              .select("image_url")
+              .select("image_url,images")
               .eq("id", id)
               .single();
 
-
-          if (oldError) {
-            throw oldError;
-          }
-
-
-          imageUrl =
-            oldProduct.image_url || "";
-
+          if (oldError) throw oldError;
+          imageUrl = oldProduct.image_url || "";
+          imageGallery = Array.isArray(oldProduct.images) ? oldProduct.images : [];
+          if (!imageGallery.length && imageUrl) imageGallery = [imageUrl];
         }
 
-
-        /* =========================
-           IMAGE UPLOAD
-        ========================= */
+        async function uploadProductPhoto(photo) {
+          const extension = photo.name.split(".").pop().toLowerCase();
+          const fileName = Date.now() + "-" +
+            Math.random().toString(36).substring(2, 9) + "." + extension;
+          const filePath = "products/" + fileName;
+          const { error: uploadError } = await supabaseClient
+            .storage.from(BUCKET)
+            .upload(filePath, photo, { upsert: false, contentType: photo.type });
+          if (uploadError) throw uploadError;
+          return supabaseClient.storage.from(BUCKET).getPublicUrl(filePath).data.publicUrl;
+        }
 
         if (file) {
+          imageUrl = await uploadProductPhoto(file);
+          imageGallery = [imageUrl, ...imageGallery.filter(url => url !== imageUrl)];
+        }
 
-          const extension =
-            file.name
-              .split(".")
-              .pop()
-              .toLowerCase();
-
-
-          const fileName =
-            Date.now() +
-            "-" +
-            Math.random()
-              .toString(36)
-              .substring(2, 9) +
-            "." +
-            extension;
-
-
-          const filePath =
-            "products/" + fileName;
-
-
-          const { error: uploadError } =
-            await supabaseClient
-              .storage
-              .from(BUCKET)
-              .upload(
-                filePath,
-                file,
-                {
-                  upsert: false,
-                  contentType: file.type
-                }
-              );
-
-
-          if (uploadError) {
-            throw uploadError;
+        if (galleryFiles.length) {
+          const uploadedGallery = [];
+          for (const photo of galleryFiles) {
+            uploadedGallery.push(await uploadProductPhoto(photo));
           }
-
-
-          const publicResult =
-            supabaseClient
-              .storage
-              .from(BUCKET)
-              .getPublicUrl(filePath);
-
-
-          imageUrl =
-            publicResult.data.publicUrl;
-
+          imageGallery = [...new Set([...(imageUrl ? [imageUrl] : []), ...imageGallery, ...uploadedGallery])];
+        } else if (!imageGallery.length && imageUrl) {
+          imageGallery = [imageUrl];
         }
 
 
@@ -4643,7 +4633,11 @@ checkSession();
 
           image_url: imageUrl,
 
+          images: imageGallery,
+
           description: description,
+
+          specifications: specifications,
 
           stock: stock,
 
