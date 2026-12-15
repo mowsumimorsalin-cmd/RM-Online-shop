@@ -56,8 +56,35 @@ async function loadProductsFromSupabase() {
           ? Math.round(((oldPrice - price) / oldPrice) * 100)
           : 0;
 
-      const image = product.image_url
-        ? `<img src="${product.image_url}" alt="${product.name}" style="width:100%;height:100%;object-fit:contain;border-radius:12px;">`
+      const galleryCandidates = [];
+      const addGalleryValue = value => {
+        if (!value) return;
+        if (Array.isArray(value)) {
+          value.forEach(addGalleryValue);
+          return;
+        }
+        if (typeof value === "string") {
+          const trimmed = value.trim();
+          if (!trimmed) return;
+          if ((trimmed.startsWith("[") && trimmed.endsWith("]")) ||
+              (trimmed.startsWith("{") && trimmed.endsWith("}"))) {
+            try { addGalleryValue(JSON.parse(trimmed)); return; } catch (_) {}
+          }
+          galleryCandidates.push(trimmed);
+          return;
+        }
+        if (typeof value === "object") {
+          ["url", "image_url", "src"].forEach(key => addGalleryValue(value[key]));
+        }
+      };
+      addGalleryValue(product.image_url);
+      addGalleryValue(product.images);
+      addGalleryValue(product.image_urls);
+      addGalleryValue(product.gallery);
+      ["image_url_2","image_url_3","image_url_4","image_url_5"].forEach(key => addGalleryValue(product[key]));
+      const gallery = [...new Set(galleryCandidates)].filter(url => /^https?:\/\//i.test(url));
+      const image = gallery.length
+        ? `<img src="${gallery[0]}" alt="${String(product.name || "Product").replace(/"/g, "&quot;")}" loading="lazy">`
         : "🛍️";
 
       return {
@@ -68,6 +95,7 @@ async function loadProductsFromSupabase() {
         old: oldPrice,
         discount: discount,
         icon: image,
+        images: gallery,
         rating: "★★★★★",
         description: product.description || "",
         stock: Number(product.stock || 0)
@@ -1026,116 +1054,111 @@ function openCart() {
 ========================================================= */
 
 function openProduct(id) {
-
-  const p =
-    products.find(
-      x => Number(x.id) === Number(id)
-    );
-
-
+  const p = products.find(x => Number(x.id) === Number(id));
   if (!p) return;
 
-
-  const modalContent =
-    document.querySelector(
-      "#modalContent"
-    );
-
-
+  const modalContent = document.querySelector("#modalContent");
   if (!modalContent) return;
 
+  const images = Array.isArray(p.images) && p.images.length
+    ? p.images
+    : (p.imageUrl ? [p.imageUrl] : []);
+  const safeName = String(p.name || "Product").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const imageMarkup = images.length
+    ? `
+      <div class="product-gallery">
+        <div class="gallery-main">
+          <div class="gallery-stage" id="galleryStage">
+            <img id="galleryMainImage" src="${images[0]}" alt="${safeName}" onclick="openProductImageViewer()">
+          </div>
+          <div class="gallery-zoom-controls" aria-label="Image zoom controls">
+            <button type="button" onclick="changeProductZoom(-0.2)" aria-label="Zoom out">−</button>
+            <button type="button" onclick="resetProductZoom()" aria-label="Reset zoom">Reset</button>
+            <button type="button" onclick="changeProductZoom(0.2)" aria-label="Zoom in">+</button>
+            <button type="button" onclick="openProductImageViewer()" aria-label="View image full screen">⛶</button>
+          </div>
+        </div>
+        ${images.length > 1 ? `
+          <div class="gallery-thumbnails" aria-label="Other product angles">
+            ${images.map((src, index) => `
+              <button type="button" class="gallery-thumb ${index === 0 ? "active" : ""}" onclick="selectProductImage(${index})" aria-label="View product image ${index + 1}">
+                <img src="${src}" alt="${safeName} view ${index + 1}">
+              </button>
+            `).join("")}
+          </div>
+          <p class="gallery-hint">Select another photo to see a different angle.</p>
+        ` : '<p class="gallery-hint">More product angles can be added when additional photos are uploaded.</p>'}
+      </div>
+      <div class="image-viewer hidden" id="productImageViewer" onclick="closeProductImageViewer()">
+        <button type="button" class="viewer-close" aria-label="Close image">×</button>
+        <img id="viewerImage" src="${images[0]}" alt="${safeName}" onclick="event.stopPropagation()">
+      </div>`
+    : `<div class="detail-img">${p.icon || "🛍️"}</div>`;
 
   modalContent.innerHTML = `
-
     <div class="detail-grid">
-
-      <div class="detail-img">
-        ${p.icon}
-      </div>
-
-
-      <div>
-
-        <p class="eyebrow">
-          ${p.cat}
-        </p>
-
-
-        <h2>
-          ${p.name}
-        </h2>
-
-
-        <div class="stars">
-          ${p.rating}
-        </div>
-
-
+      <div class="detail-media">${imageMarkup}</div>
+      <div class="detail-info">
+        <p class="eyebrow">${p.cat || "RM ONLINE SHOP"}</p>
+        <h2>${safeName}</h2>
+        <div class="stars">${p.rating || ""}</div>
         <div class="price">
-
-          <b>
-            ${money(p.price)}
-          </b>
-
-          <span class="old">
-            ${money(p.old)}
-          </span>
-
+          <b>${money(p.price)}</b>
+          ${p.old > p.price ? `<span class="old">${money(p.old)}</span>` : ""}
         </div>
-
-
-        <p>
-          Product description will go here.
-          Later you can replace this with your real
-          product details, specifications, size/color
-          options and delivery information.
-        </p>
-
-
-        <p>
-          <b>
-            ${p.discount}% discount
-          </b>
-          · In stock
-        </p>
-
-
-        <button
-          class="primary"
-          onclick="
-            addToCart(${p.id});
-            document.querySelector('#productModal').classList.add('hidden')
-          "
-        >
-          Add to Cart
-        </button>
-
-
-        <button
-          class="secondary"
-          onclick="
-            buyNow(${p.id});
-            document.querySelector('#productModal').classList.add('hidden')
-          "
-        >
-          Buy Now
-        </button>
-
+        ${p.description ? `<p class="product-description">${p.description}</p>` : ""}
+        <p class="product-stock">${p.stock > 0 ? "Available to order" : "Contact us for availability"}</p>
+        <div class="detail-actions">
+          <button class="primary" onclick="addToCart(${p.id});document.querySelector('#productModal').classList.add('hidden')">Add to Cart</button>
+          <button class="secondary" onclick="buyNow(${p.id});document.querySelector('#productModal').classList.add('hidden')">Buy Now</button>
+        </div>
       </div>
-
     </div>
-
   `;
 
-
-  document.querySelector(
-    "#productModal"
-  ).classList.remove(
-    "hidden"
-  );
-
+  window.currentProductGallery = images;
+  window.currentProductImageIndex = 0;
+  window.currentProductZoom = 1;
+  document.querySelector("#productModal").classList.remove("hidden");
 }
 
+function selectProductImage(index) {
+  const images = window.currentProductGallery || [];
+  if (!images[index]) return;
+  window.currentProductImageIndex = index;
+  window.currentProductZoom = 1;
+  const main = document.querySelector("#galleryMainImage");
+  if (main) { main.src = images[index]; main.style.transform = "scale(1)"; }
+  const viewer = document.querySelector("#viewerImage");
+  if (viewer) viewer.src = images[index];
+  document.querySelectorAll(".gallery-thumb").forEach((button, i) => button.classList.toggle("active", i === index));
+}
+
+function changeProductZoom(amount) {
+  window.currentProductZoom = Math.max(1, Math.min(3, (window.currentProductZoom || 1) + amount));
+  const main = document.querySelector("#galleryMainImage");
+  if (main) main.style.transform = `scale(${window.currentProductZoom})`;
+}
+
+function resetProductZoom() {
+  window.currentProductZoom = 1;
+  const main = document.querySelector("#galleryMainImage");
+  if (main) main.style.transform = "scale(1)";
+}
+
+function openProductImageViewer() {
+  const images = window.currentProductGallery || [];
+  const viewer = document.querySelector("#productImageViewer");
+  const image = document.querySelector("#viewerImage");
+  if (!viewer || !image || !images.length) return;
+  image.src = images[window.currentProductImageIndex || 0];
+  viewer.classList.remove("hidden");
+}
+
+function closeProductImageViewer() {
+  const viewer = document.querySelector("#productImageViewer");
+  if (viewer) viewer.classList.add("hidden");
+}
 
 /* =========================================================
    CHECKOUT TOTAL
