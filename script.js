@@ -98,6 +98,7 @@ async function loadProductsFromSupabase() {
         images: gallery,
         rating: "★★★★★",
         description: product.description || "",
+        specifications: product.specifications || "",
         stock: Number(product.stock || 0)
       };
     });
