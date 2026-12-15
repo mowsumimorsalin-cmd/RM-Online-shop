@@ -294,3 +294,27 @@ footer a{color:#d7e3e4}
   .brand-marquee-track{animation:none;width:max-content}
   .brand-marquee-track span[aria-hidden="true"]{display:none}
 }
+
+
+/* Topbar slogan: one single line, entering from right and exiting left */
+.topbar{
+  display:block!important;padding:0!important;height:38px;overflow:hidden;
+  position:relative;background:#f1f7f6!important;color:#31545a!important;
+  border:0!important;font-weight:600;
+}
+.topbar-marquee{width:100%;height:100%;overflow:hidden;position:relative;}
+.topbar-marquee span{
+  position:absolute;top:50%;left:0;white-space:nowrap;
+  width:max-content;max-width:none;padding:0 10px;
+  font-size:13px;line-height:1.2;font-weight:700;letter-spacing:.2px;
+  transform:translate3d(100vw,-50%,0);
+  animation:rmTopbarSingleScroll 22s linear infinite;
+}
+@keyframes rmTopbarSingleScroll{
+  from{transform:translate3d(100vw,-50%,0)}
+  to{transform:translate3d(-100%,-50%,0)}
+}
+@media(max-width:560px){.topbar{height:34px}.topbar-marquee span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.topbar-marquee span{animation:none;position:static;display:block;text-align:center;transform:none;white-space:normal;padding:5px 8px}.topbar{height:auto;min-height:34px}}
+/* Remove the previous second slogan strip entirely */
+.brand-marquee{display:none!important}
