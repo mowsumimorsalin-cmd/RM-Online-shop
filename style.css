@@ -89,3 +89,36 @@ footer a{color:#e8ddc6}
 .rm-call-highlight{background:#fff7e5!important;border-color:#d7a33d!important}
 @media(max-width:900px){.header{background:#080808}}
 @media(max-width:560px){.hero-card{width:min(290px,85%)}.hero-bag{font-size:52px}.hero-rm{font-size:76px}}
+
+
+/* Brand emblem integration and storefront finishing */
+.hero-card{
+  background:transparent!important;border:0!important;border-radius:50%;
+  box-shadow:none!important;width:min(410px,100%);overflow:visible;
+}
+.hero-logo-image{
+  display:block;width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 18px 28px #0009);
+}
+.hero-art{min-height:420px}
+.logo-mark{font-family:Georgia,serif;font-weight:900;font-style:italic}
+.logo-name{font-size:14px}
+.logo-name b{display:block;font-size:11px;letter-spacing:2px;margin-top:1px}
+.search-wrap input:focus{border-color:#d49a2b;box-shadow:0 0 0 3px #d49a2b22}
+.nav a{transition:color .18s ease}
+.section-head h2{position:relative;padding-bottom:10px}
+.section-head h2:after{
+ content:"";position:absolute;left:0;bottom:0;width:54px;height:3px;
+ border-radius:4px;background:linear-gradient(90deg,#f5cf62,#a96b08);
+}
+.category{box-shadow:0 5px 18px #8c641511}
+.offer-strip{border-radius:18px}
+.contact{border-top:1px solid #ead6ad;border-bottom:1px solid #ead6ad}
+footer h2{letter-spacing:1.5px}
+@media(max-width:900px){.hero-art{min-height:320px}.hero-card{width:min(340px,85%)}}
+@media(max-width:560px){
+ .hero-art{min-height:270px}
+ .hero-card{width:min(285px,82%)}
+ .logo-mark{width:42px;height:42px}
+ .logo-name{font-size:12px}
+}
