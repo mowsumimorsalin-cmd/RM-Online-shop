@@ -260,3 +260,37 @@ footer a{color:#d7e3e4}
  .specification-table{font-size:13px}
  .specification-table th,.specification-table td{padding:9px 8px}
 }
+
+
+/* RM Online Shop — smooth, premium scrolling brand slogan */
+.brand-marquee{
+  width:100%;overflow:hidden;position:relative;
+  background:linear-gradient(90deg,#fffaf0 0%,#f7f0df 50%,#fffaf0 100%);
+  border-top:1px solid #ead9b5;border-bottom:1px solid #ead9b5;
+  color:#3a3020;padding:11px 0;
+}
+.brand-marquee-track{
+  display:flex;width:max-content;align-items:center;
+  animation:rmSloganScroll 24s linear infinite;
+}
+.brand-marquee-track span{
+  flex:0 0 auto;padding:0 42px;white-space:nowrap;
+  font-size:14px;font-weight:700;letter-spacing:.25px;
+}
+.brand-marquee-track span::after{
+  content:"✦";color:#bd8a2c;margin-left:42px;font-size:12px;
+}
+.brand-marquee:hover .brand-marquee-track{animation-play-state:paused}
+@keyframes rmSloganScroll{
+  from{transform:translateX(0)}to{transform:translateX(-50%)}
+}
+@media(max-width:560px){
+  .brand-marquee{padding:9px 0}
+  .brand-marquee-track span{font-size:12px;padding:0 24px}
+  .brand-marquee-track span::after{margin-left:24px}
+}
+@media(prefers-reduced-motion:reduce){
+  .brand-marquee{overflow-x:auto}
+  .brand-marquee-track{animation:none;width:max-content}
+  .brand-marquee-track span[aria-hidden="true"]{display:none}
+}
