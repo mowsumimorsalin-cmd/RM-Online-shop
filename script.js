@@ -3056,9 +3056,11 @@ async function rmLoadProductReviews(productId) {
   if(alreadyShown) return;
 
   let closed=false;
+  let autoCloseTimer=null;
   function closeWelcome(){
     if(closed) return;
     closed=true;
+    if(autoCloseTimer) window.clearTimeout(autoCloseTimer);
     overlay.classList.remove("is-visible");
     overlay.setAttribute("aria-hidden","true");
     document.removeEventListener("keydown",onKeyDown);
@@ -3074,6 +3076,7 @@ async function rmLoadProductReviews(productId) {
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       overlay.classList.add("is-visible");
       overlay.setAttribute("aria-hidden","false");
+      autoCloseTimer=window.setTimeout(closeWelcome,3000);
     }));
     document.addEventListener("keydown",onKeyDown);
   },1200);
