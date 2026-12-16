@@ -909,3 +909,35 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   .rm-welcome-overlay.is-visible .rm-welcome-signoff{animation:none;opacity:1;transform:none}
   .rm-welcome-sparkle,.rm-welcome-card:before,.rm-welcome-card:after,.rm-welcome-cta span{animation:none}
 }
+
+
+/* Floral welcome: a gentle shower of petals and a short automatic exit */
+.rm-welcome-overlay{overflow:hidden}
+.rm-welcome-card{z-index:2}
+.rm-welcome-petals{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.rm-welcome-petals i{
+  position:absolute;top:-42px;left:var(--petal-x);font-style:normal;
+  color:var(--petal-color);font-size:var(--petal-size);
+  opacity:0;filter:drop-shadow(0 2px 3px rgba(150,65,95,.16));
+  animation:rmPetalFall var(--petal-duration) var(--petal-delay) ease-in forwards;
+}
+.rm-welcome-petals i:nth-child(1){--petal-x:4%;--petal-color:#d66d91;--petal-size:22px;--petal-duration:2.8s;--petal-delay:.05s}
+.rm-welcome-petals i:nth-child(2){--petal-x:13%;--petal-color:#e8a0b7;--petal-size:17px;--petal-duration:3.2s;--petal-delay:.3s}
+.rm-welcome-petals i:nth-child(3){--petal-x:22%;--petal-color:#bd5e83;--petal-size:20px;--petal-duration:2.9s;--petal-delay:.15s}
+.rm-welcome-petals i:nth-child(4){--petal-x:32%;--petal-color:#f0b5c8;--petal-size:24px;--petal-duration:3.1s;--petal-delay:.45s}
+.rm-welcome-petals i:nth-child(5){--petal-x:43%;--petal-color:#d66d91;--petal-size:16px;--petal-duration:2.7s;--petal-delay:.2s}
+.rm-welcome-petals i:nth-child(6){--petal-x:54%;--petal-color:#e8a0b7;--petal-size:21px;--petal-duration:3.2s;--petal-delay:.55s}
+.rm-welcome-petals i:nth-child(7){--petal-x:64%;--petal-color:#bd5e83;--petal-size:18px;--petal-duration:2.8s;--petal-delay:.1s}
+.rm-welcome-petals i:nth-child(8){--petal-x:73%;--petal-color:#f0b5c8;--petal-size:23px;--petal-duration:3.3s;--petal-delay:.35s}
+.rm-welcome-petals i:nth-child(9){--petal-x:82%;--petal-color:#d66d91;--petal-size:19px;--petal-duration:2.9s;--petal-delay:.25s}
+.rm-welcome-petals i:nth-child(10){--petal-x:91%;--petal-color:#e8a0b7;--petal-size:22px;--petal-duration:3.1s;--petal-delay:.5s}
+.rm-welcome-petals i:nth-child(11){--petal-x:97%;--petal-color:#bd5e83;--petal-size:16px;--petal-duration:2.7s;--petal-delay:.4s}
+.rm-welcome-petals i:nth-child(12){--petal-x:38%;--petal-color:#e8a0b7;--petal-size:15px;--petal-duration:3.4s;--petal-delay:.65s}
+@keyframes rmPetalFall{
+  0%{opacity:0;transform:translate3d(0,-15px,0) rotate(0deg)}
+  12%{opacity:.95}
+  100%{opacity:0;transform:translate3d(65px,110vh,0) rotate(540deg)}
+}
+.rm-welcome-sparkle{font-size:30px;color:#c45d82}
+.rm-welcome-bangla{font-size:clamp(19px,4vw,23px)}
+@media(prefers-reduced-motion:reduce){.rm-welcome-petals i{animation:none;display:none}}
