@@ -2309,7 +2309,7 @@ function rmNormalizeSearchText(value) {
   return String(value || "")
     .toLocaleLowerCase("bn")
     .replace(/[ড়ঢ়]/g, "ড়")
-    .replace(/[\\s_-]+/g, " ")
+    .replace(/[\s_-]+/g, " ")
     .trim();
 }
 
