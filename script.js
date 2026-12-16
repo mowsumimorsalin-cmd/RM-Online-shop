@@ -729,16 +729,17 @@ function renderProducts(
 ========================================================= */
 
 function renderCategories() {
-  const availableCategories = categories.filter(c => c !== "All Products");
   const grid = document.querySelector("#categoryGrid");
   const dropdown = document.querySelector("#categoryQuickLinks");
-  const safe = c => String(c).replace(/'/g, "\\'");
+  const menuCategories = ["Watches", "Bags", "Wallets", "Belts", "Fashion Accessories", "Electronics", "Home & Living"];
+
   if (grid) grid.innerHTML = categories.map(c =>
-    '<button type="button" class="category" onclick="filterCategory(\'' + safe(c) + '\')"><b>' + c + '</b><span>' + (c === "All Products" ? "View the full collection →" : "Explore collection →") + '</span></button>'
+    '<button type="button" class="category" onclick="filterCategory(\'' + c.replace(/'/g, "\\\'") + '\')"><b>' + c + '</b><span>' + (c === "All Products" ? "View the full collection →" : "Explore collection →") + '</span></button>'
   ).join("");
-  if (dropdown) dropdown.innerHTML = availableCategories.length
-    ? availableCategories.map(c => '<button type="button" class="nav-category-option" onclick="filterCategory(\'' + safe(c) + '\')">' + c + '</button>').join("")
-    : '<span class="nav-category-empty">No categories yet</span>';
+
+  if (dropdown) dropdown.innerHTML = menuCategories.map(c =>
+    '<button type="button" class="nav-category-option" onclick="filterCategory(\'' + c.replace(/'/g, "\\\'") + '\')">' + c + '</button>'
+  ).join("");
 }
 
 
@@ -2294,23 +2295,34 @@ const searchInput =
   document.querySelector(
     "#searchInput"
   );
-/* Animated search suggestions in the search box placeholder */
+/* Continuously rotate helpful search examples in the search box */
 (function rmAnimateSearchPlaceholder() {
   if (!searchInput) return;
-  const examples = ["Search watches...", "Search bags...", "Search wallets...", "Search belts...", "Search products..."];
-  let exampleIndex = 0, charIndex = 0, deleting = false;
+  const examples = ["Search wallet...", "Search bag...", "Search watch...", "Search belt...", "Search products..."];
+  let exampleIndex = 0, charIndex = 0, deleting = false, timer = null, paused = false;
+
+  function schedule(delay) {
+    if (timer) window.clearTimeout(timer);
+    if (!paused) timer = window.setTimeout(typeNext, delay);
+  }
   function typeNext() {
-    if (document.activeElement === searchInput || searchInput.value) {
-      searchInput.placeholder = "Type to search products...";
-      window.setTimeout(typeNext, 500); return;
-    }
+    if (paused || searchInput.value) return;
     const current = examples[exampleIndex];
     searchInput.placeholder = current.slice(0, charIndex);
-    if (!deleting && charIndex < current.length) { charIndex++; window.setTimeout(typeNext, 105); }
-    else if (!deleting) { deleting = true; window.setTimeout(typeNext, 1150); }
-    else if (charIndex > 0) { charIndex--; window.setTimeout(typeNext, 42); }
-    else { deleting = false; exampleIndex = (exampleIndex + 1) % examples.length; window.setTimeout(typeNext, 300); }
+    if (!deleting && charIndex < current.length) { charIndex++; schedule(115); }
+    else if (!deleting) { deleting = true; schedule(950); }
+    else if (charIndex > 0) { charIndex--; schedule(45); }
+    else { deleting = false; exampleIndex = (exampleIndex + 1) % examples.length; schedule(280); }
   }
+  searchInput.addEventListener("focus", () => {
+    paused = true;
+    if (timer) window.clearTimeout(timer);
+    searchInput.placeholder = "Search products...";
+  });
+  searchInput.addEventListener("blur", () => {
+    if (searchInput.value) return;
+    paused = false; charIndex = 0; deleting = false; schedule(250);
+  });
   typeNext();
 })();
 
