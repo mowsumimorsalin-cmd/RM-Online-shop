@@ -3042,3 +3042,45 @@ async function rmLoadProductReviews(productId) {
     }
   });
 }
+
+ 
+/* First-visit welcome: show once per browser, without blocking page scrolling */
+(function initRMFirstVisitWelcome(){
+  const overlay=document.getElementById("rmWelcomeOverlay");
+  if(!overlay) return;
+  const closeButton=document.getElementById("rmWelcomeClose");
+  const exploreLink=document.getElementById("rmWelcomeExplore");
+  const storageKey="rmOnlineShopWelcomeShown_v1";
+  let alreadyShown=false;
+  try{alreadyShown=localStorage.getItem(storageKey)==="yes";}catch(error){}
+  if(alreadyShown) return;
+
+  let closed=false;
+  function closeWelcome(){
+    if(closed) return;
+    closed=true;
+    overlay.classList.remove("is-visible");
+    overlay.setAttribute("aria-hidden","true");
+    document.removeEventListener("keydown",onKeyDown);
+    window.setTimeout(()=>{overlay.style.display="none";},380);
+  }
+  function onKeyDown(event){
+    if(event.key==="Escape") closeWelcome();
+  }
+  window.setTimeout(()=>{
+    if(closed) return;
+    try{localStorage.setItem(storageKey,"yes");}catch(error){}
+    overlay.style.display="grid";
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      overlay.classList.add("is-visible");
+      overlay.setAttribute("aria-hidden","false");
+    }));
+    document.addEventListener("keydown",onKeyDown);
+  },1200);
+
+  closeButton?.addEventListener("click",closeWelcome);
+  overlay.addEventListener("click",event=>{
+    if(event.target===overlay) closeWelcome();
+  });
+  exploreLink?.addEventListener("click",closeWelcome);
+})();
