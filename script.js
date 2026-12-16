@@ -92,15 +92,15 @@ async function loadProductsFromSupabase() {
         name: product.name || "Product",
         cat: (function(value){
           const raw = String(value || "").trim();
-    .replace(/[\s_-]+/g, " ")
-          if (["watch","watches","wristwatch","wristwatches"].includes(key)) return "Watches";
-          if (["wallet","wallets"].includes(key)) return "Wallets";
-          if (["belt","belts"].includes(key)) return "Belts";
-          if (["bag","bags"].includes(key)) return "Bags";
+          const key = raw.toLowerCase().replace(/[\s_-]+/g, "");
+          if (["watch","watches","wristwatch","wristwatches","ঘড়ি","ঘড়ি","ঘড়ী","ঘড়ী"].includes(key)) return "Watches";
+          if (["wallet","wallets","ওয়ালেট","ওয়ালেট"].includes(key)) return "Wallets";
+          if (["belt","belts","বেল্ট"].includes(key)) return "Belts";
+          if (["bag","bags","ব্যাগ"].includes(key)) return "Bags";
           if (["fashionaccessory","fashionaccessories","accessory","accessories"].includes(key)) return "Fashion Accessories";
           if (["electronics","electronic"].includes(key)) return "Electronics";
           if (["homeliving","homeandliving","home"].includes(key)) return "Home & Living";
-          if ((!raw || key === "other") && /watch|wristwatch|ঘড়ি/i.test([product.name, product.description].join(" "))) return "Watches";
+          if ((!raw || key === "other") && /watch|wristwatch|ঘড়ি|ঘড়ি|ঘড়ী|ঘড়ী/i.test([product.name, product.description].join(" "))) return "Watches";
           return raw || "Other";
         })(product.category),
         price: price,
