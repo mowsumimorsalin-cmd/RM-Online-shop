@@ -14,6 +14,8 @@ const supabaseClient = supabase.createClient(
 ========================================================= */
 
 let products = [];
+let rmWishlistIds = JSON.parse(localStorage.getItem("rmWishlist") || "[]");
+let rmRecentlyViewedIds = JSON.parse(localStorage.getItem("rmRecentlyViewed") || "[]");
 /* =========================
    LOAD PRODUCTS FROM SUPABASE
 ========================= */
@@ -644,85 +646,86 @@ async function rmLoadAllProductRatings() {
   }
 }
 
-function renderProducts(
-  list = products
-) {
-
-  const grid =
-    document.querySelector("#productGrid");
-
+function rmRenderMiniProducts(containerId, list) {
+  const grid = document.getElementById(containerId);
   if (!grid) return;
-
-
-  grid.innerHTML =
-    list.map(p => `
-
-      <article class="product">
-
-        <div class="discount">
-          ${p.discount}% OFF
+  grid.innerHTML = list.map(p => `
+    <article class="product">
+      <div class="product-img" onclick="openProduct(${p.id})">${p.icon || "🛍️"}</div>
+      <div class="product-body">
+        <h3>${escapeProductText(p.name)}</h3>
+        <div class="price"><b>${money(p.price)}</b></div>
+        <div class="product-actions">
+          <button type="button" onclick="openProduct(${p.id})">View Product</button>
+          <button type="button" class="buy" onclick="removeFromWishlist(${p.id})">Remove</button>
         </div>
-
-
-        <div
-          class="product-img"
-          onclick="openProduct(${p.id})"
-        >
-          ${p.icon}
-        </div>
-
-
-        <div class="product-body">
-
-          <h3>
-            ${p.name}
-          </h3>
-
-
-          <div class="stars rm-card-rating" data-product-rating="${Math.abs(Number(p.id))}">
-            ${p.rating || '<span class="rm-rating-empty">No reviews yet</span>'}
-          </div>
-
-
-          <div class="price">
-
-            <b>
-              ${money(p.price)}
-            </b>
-
-            <span class="old">
-              ${money(p.old)}
-            </span>
-
-          </div>
-
-
-          <div class="product-actions">
-
-            <button
-              onclick="addToCart(${p.id})"
-            >
-              Add to Cart
-            </button>
-
-
-            <button
-              class="buy"
-              onclick="buyNow(${p.id})"
-            >
-              Buy Now
-            </button>
-
-          </div>
-
-        </div>
-
-      </article>
-
-    `).join("");
-
+      </div>
+    </article>`).join("");
 }
-
+function rmRenderPersonalProducts() {
+  const wishlist = products.filter(p => rmWishlistIds.includes(String(p.id)));
+  const recent = rmRecentlyViewedIds.map(id => products.find(p => String(p.id) === id)).filter(Boolean);
+  const wishlistSection = document.getElementById("rmWishlistSection");
+  const recentSection = document.getElementById("rmRecentlyViewedSection");
+  if (wishlistSection) wishlistSection.hidden = !wishlist.length;
+  if (recentSection) recentSection.hidden = !recent.length;
+  const count = document.getElementById("rmWishlistCount");
+  if (count) count.textContent = wishlist.length ? "(" + wishlist.length + ")" : "";
+  rmRenderMiniProducts("rmWishlistGrid", wishlist);
+  rmRenderMiniProducts("rmRecentlyViewedGrid", recent.slice(0, 8));
+}
+function toggleWishlist(id) {
+  const key = String(id);
+  rmWishlistIds = rmWishlistIds.includes(key) ? rmWishlistIds.filter(x => x !== key) : [key, ...rmWishlistIds];
+  localStorage.setItem("rmWishlist", JSON.stringify(rmWishlistIds));
+  renderProducts(selectedCat === "All Products" ? products : products.filter(p => p.cat === selectedCat));
+  rmRenderPersonalProducts();
+}
+function removeFromWishlist(id) { toggleWishlist(id); }
+function rmRememberViewed(id) {
+  const key = String(id);
+  rmRecentlyViewedIds = [key, ...rmRecentlyViewedIds.filter(x => x !== key)].slice(0, 12);
+  localStorage.setItem("rmRecentlyViewed", JSON.stringify(rmRecentlyViewedIds));
+  rmRenderPersonalProducts();
+}
+async function shareProduct(id) {
+  const p = products.find(item => Number(item.id) === Number(id));
+  if (!p) return;
+  const url = new URL(location.href);
+  url.hash = "product-" + encodeURIComponent(String(p.id));
+  const shareData = {title: p.name + " | RM Online Shop", text: p.name + " — " + money(p.price), url: url.href};
+  try {
+    if (navigator.share) await navigator.share(shareData);
+    else if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url.href);
+      alert("Product link copied. You can share it on Facebook or Messenger.");
+    } else {
+      window.prompt("Copy this product link:", url.href);
+    }
+  } catch (error) {
+    if (error && error.name !== "AbortError") console.error("Share failed:", error);
+  }
+}
+function renderProducts(list = products) {
+  const grid = document.querySelector("#productGrid");
+  if (!grid) return;
+  grid.innerHTML = list.map(p => `
+    <article class="product">
+      <button type="button" class="rm-wishlist-toggle ${rmWishlistIds.includes(String(p.id)) ? "is-saved" : ""}" onclick="toggleWishlist(${p.id})" aria-label="${rmWishlistIds.includes(String(p.id)) ? "Remove from" : "Add to"} wishlist" aria-pressed="${rmWishlistIds.includes(String(p.id))}">${rmWishlistIds.includes(String(p.id)) ? "♥" : "♡"}</button>
+      <div class="discount">${p.discount}% OFF</div>
+      <div class="product-img" onclick="openProduct(${p.id})">${p.icon}</div>
+      <div class="product-body">
+        <h3>${escapeProductText(p.name)}</h3>
+        <div class="stars rm-card-rating" data-product-rating="${Math.abs(Number(p.id))}">${p.rating || '<span class="rm-rating-empty">No reviews yet</span>'}</div>
+        <div class="price"><b>${money(p.price)}</b><span class="old">${money(p.old)}</span></div>
+        <div class="product-actions">
+          <button onclick="addToCart(${p.id})">Add to Cart</button>
+          <button class="buy" onclick="buyNow(${p.id})">Buy Now</button>
+        </div>
+      </div>
+    </article>`).join("");
+  rmRenderPersonalProducts();
+}
 
 /* =========================================================
    CATEGORY RENDER
@@ -1117,6 +1120,7 @@ function openProduct(id) {
   const modalContent = document.querySelector("#modalContent");
   if (!modal || !modalContent) return;
 
+  rmRememberViewed(id);
   const images = Array.isArray(p.images) && p.images.length
     ? p.images
     : (p.imageUrl ? [p.imageUrl] : []);
@@ -1183,6 +1187,7 @@ function openProduct(id) {
         <div class="detail-actions">
           <button class="primary" onclick="addToCart(${p.id});closeProductModal()">Add to Cart</button>
           <button class="secondary" onclick="closeProductModal();buyNow(${p.id})">Buy Now</button>
+          <button class="rm-share-product" type="button" onclick="shareProduct(${p.id})">↗ Share Product</button>
         </div>
       </div>
     </div>
