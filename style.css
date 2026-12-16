@@ -393,3 +393,46 @@ footer a{color:#d7e3e4}
   .rm-footer-about{grid-column:auto}
   .rm-footer .copyright{grid-column:auto}
 }
+
+
+/* Footer layout inspired by the supplied reference screenshot */
+.rm-footer{
+  display:grid!important;
+  grid-template-columns:1.12fr 1.12fr 1fr;
+  gap:clamp(24px,4vw,58px);
+  align-items:start;
+  padding:48px clamp(22px,7vw,100px) 22px!important;
+  background:#20343d!important;
+  color:#fff;
+  border-top:0!important;
+}
+.rm-footer-about h2{color:#fff!important;font-size:22px;letter-spacing:1px;margin:0 0 12px}
+.rm-footer-about p{max-width:360px;color:#e0e8e9;line-height:1.8;margin:0 0 22px}
+.rm-footer h3{color:#fff!important;font-size:16px;margin:0 0 18px}
+.rm-footer .rm-footer-social-title{font-size:14px;margin:0 0 12px;color:#fff}
+.rm-footer-socials{display:flex;gap:10px}
+.rm-footer-socials a{width:42px;height:42px;display:grid;place-items:center;text-decoration:none;border-radius:3px}
+.rm-footer-facebook{background:#2463a6;color:#fff!important}
+.rm-footer-facebook svg{width:22px;height:22px;fill:#fff}
+.rm-footer-contact{display:flex;flex-direction:column;gap:14px;padding-top:34px}
+.rm-footer-action{display:flex;align-items:center;gap:13px;width:fit-content;min-width:190px;
+  padding:11px 15px;border-radius:7px;text-decoration:none;color:#fff!important;font-weight:700}
+.rm-footer-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#ffffff25}
+.rm-footer-icon svg{width:21px;height:21px;fill:#fff}
+.rm-footer-whatsapp{background:#168b55}
+.rm-footer-messenger{background:#1768d5}
+.rm-footer-links{padding-top:5px}
+.rm-footer-links a{display:block;color:#e0e8e9;margin:10px 0;text-decoration:none;font-size:14px}
+.rm-footer a:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.rm-footer .copyright{grid-column:1/-1;border-top:1px solid #ffffff30;padding-top:17px;margin:10px 0 0;color:#c2d0d2;font-size:13px}
+@media(max-width:760px){
+ .rm-footer{grid-template-columns:1fr 1fr!important;gap:28px;padding:38px 6% 20px!important}
+ .rm-footer-about{grid-column:1/-1}
+ .rm-footer-contact{padding-top:0}
+}
+@media(max-width:480px){
+ .rm-footer{grid-template-columns:1fr!important;gap:24px}
+ .rm-footer-about{grid-column:auto}
+ .rm-footer-contact{padding-top:0}
+ .rm-footer .copyright{grid-column:auto}
+}
