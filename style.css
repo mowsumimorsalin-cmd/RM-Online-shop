@@ -622,3 +622,10 @@ footer a{color:#d7e3e4}
 .rm-review-form button:disabled{opacity:.6;cursor:wait}
 #rmReviewMessage{margin-top:10px;color:#35634e;font-size:13px;line-height:1.5}
 @media(max-width:600px){.rm-review-section{padding:16px}.rm-review-heading{align-items:flex-start}.rm-review-heading h3{font-size:19px}.rm-review-card{padding:13px}.rm-review-card-top{align-items:flex-start;flex-direction:column;gap:5px}}
+
+
+/* Approved customer rating summary on product cards */
+.rm-card-rating { min-height: 22px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:6px 0 9px; }
+.rm-card-stars { color:#d49a22; letter-spacing:1px; font-size:16px; line-height:1; }
+.rm-card-rating-text { color:#64716f; font-size:12px; font-weight:600; }
+.rm-rating-empty { color:#899391; font-size:12px; font-weight:400; }
