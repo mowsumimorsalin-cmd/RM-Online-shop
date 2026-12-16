@@ -100,6 +100,7 @@ async function loadProductsFromSupabase() {
           if (["fashionaccessory","fashionaccessories","accessory","accessories"].includes(key)) return "Fashion Accessories";
           if (["electronics","electronic"].includes(key)) return "Electronics";
           if (["homeliving","homeandliving","home"].includes(key)) return "Home & Living";
+          if ((!raw || key === "other") && /watch|wristwatch|ঘড়ি/i.test([product.name, product.description].join(" "))) return "Watches";
           return raw || "Other";
         })(product.category),
         price: price,
