@@ -649,18 +649,14 @@ async function rmLoadAllProductRatings() {
 function rmRenderMiniProducts(containerId, list) {
   const grid = document.getElementById(containerId);
   if (!grid) return;
-  grid.innerHTML = list.map(p => `
-    <article class="product">
-      <div class="product-img" onclick="openProduct(${p.id})">${p.icon || "🛍️"}</div>
-      <div class="product-body">
-        <h3>${escapeProductText(p.name)}</h3>
-        <div class="price"><b>${money(p.price)}</b></div>
-        <div class="product-actions">
-          <button type="button" onclick="openProduct(${p.id})">View Product</button>
-          <button type="button" class="buy" onclick="removeFromWishlist(${p.id})">Remove</button>
-        </div>
-      </div>
-    </article>`).join("");
+  grid.innerHTML = list.map(p => {
+    const removeButton = containerId === "rmWishlistGrid"
+      ? '<button type="button" class="buy" onclick="removeFromWishlist(' + p.id + ')">Remove</button>'
+      : "";
+    return '<article class="product"><div class="product-img" onclick="openProduct(' + p.id + ')">' + (p.icon || "🛍️") + '</div>' +
+      '<div class="product-body"><h3>' + escapeProductText(p.name) + '</h3><div class="price"><b>' + money(p.price) + '</b></div>' +
+      '<div class="product-actions"><button type="button" onclick="openProduct(' + p.id + ')">View Product</button>' + removeButton + '</div></div></article>';
+  }).join("");
 }
 function rmRenderPersonalProducts() {
   const wishlist = products.filter(p => rmWishlistIds.includes(String(p.id)));
