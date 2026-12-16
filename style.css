@@ -976,3 +976,25 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 .nav-category-empty{display:block;padding:10px;color:#766b58;font-size:12px}
 .search-wrap input::placeholder{color:#887b63;opacity:1}
 @media(max-width:560px){.nav-category-menu{flex:0 0 auto}.nav-category-dropdown{left:0;transform:none;min-width:165px}}
+
+
+/* Use the original RM Online Shop emblem in the site header */
+.header .logo{
+  display:flex;
+  align-items:center;
+  flex:0 0 auto;
+  width:58px;
+  height:58px;
+  gap:0;
+}
+.header .logo-image{
+  display:block;
+  width:58px;
+  height:58px;
+  object-fit:contain;
+  border-radius:50%;
+}
+@media(max-width:600px){
+  .header .logo{width:46px;height:46px}
+  .header .logo-image{width:46px;height:46px}
+}
