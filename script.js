@@ -3044,20 +3044,15 @@ async function rmLoadProductReviews(productId) {
 }
 
  
-/* First-visit welcome: show once per browser, without blocking page scrolling */
-(function initRMFirstVisitWelcome(){
+/* Welcome display: show on every fresh website entry / page load */
+(function initRMWelcomeEveryVisit(){
   const overlay=document.getElementById("rmWelcomeOverlay");
   if(!overlay) return;
   const closeButton=document.getElementById("rmWelcomeClose");
   const exploreLink=document.getElementById("rmWelcomeExplore");
-  const storageKey="rmOnlineShopWelcomeShown_v1";
-  const previewMode=new URLSearchParams(window.location.search).get("welcome")==="preview";
-  let alreadyShown=false;
-  try{alreadyShown=localStorage.getItem(storageKey)==="yes";}catch(error){}
-  if(alreadyShown && !previewMode) return;
-
   let closed=false;
   let autoCloseTimer=null;
+
   function closeWelcome(){
     if(closed) return;
     closed=true;
@@ -3067,14 +3062,13 @@ async function rmLoadProductReviews(productId) {
     document.removeEventListener("keydown",onKeyDown);
     window.setTimeout(()=>{overlay.style.display="none";},380);
   }
+
   function onKeyDown(event){
     if(event.key==="Escape") closeWelcome();
   }
+
   window.setTimeout(()=>{
     if(closed) return;
-    if(!previewMode){
-      try{localStorage.setItem(storageKey,"yes");}catch(error){}
-    }
     overlay.style.display="grid";
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       overlay.classList.add("is-visible");
