@@ -729,33 +729,25 @@ function renderProducts(
 ========================================================= */
 
 function renderCategories() {
+  const availableCategories = categories.filter(c => c !== "All Products");
+  const grid = document.querySelector("#categoryGrid");
+  const quickLinks = document.querySelector("#categoryQuickLinks");
 
-  const grid =
-    document.querySelector("#categoryGrid");
-
-  if (!grid) return;
-
-
-  grid.innerHTML =
-    categories.map(c => `
-
-      <div
-        class="category"
-        onclick="filterCategory('${c}')"
-      >
-
-        <b>
-          ${c}
-        </b>
-
-        <span>
-          Explore collection →
-        </span>
-
-      </div>
-
+  if (grid) {
+    grid.innerHTML = categories.map(c => `
+      <button type="button" class="category" onclick="filterCategory('${c.replace(/'/g, "\\'")}')">
+        <b>${c}</b>
+        <span>${c === "All Products" ? "View the full collection →" : "Explore collection →"}</span>
+      </button>
     `).join("");
+  }
 
+  if (quickLinks) {
+    quickLinks.innerHTML = availableCategories.length
+      ? `<button type="button" class="rm-category-chip" onclick="filterCategory('All Products')">All Products</button>` +
+        availableCategories.map(c => `<button type="button" class="rm-category-chip" onclick="filterCategory('${c.replace(/'/g, "\\'")}')">${c}</button>`).join("")
+      : `<span class="rm-category-empty">নতুন পণ্য যোগ হলে ক্যাটাগরি এখানে দেখা যাবে</span>`;
+  }
 }
 
 
@@ -766,7 +758,9 @@ function renderCategories() {
 function filterCategory(c) {
 
   selectedCat = c;
-
+  if (searchInput) searchInput.value = "";
+  const heading = document.querySelector("#products .section-head h2");
+  if (heading) heading.textContent = c === "All Products" ? "Featured Products" : c;
 
   const productsSection =
     document.querySelector("#products");
@@ -2311,41 +2305,50 @@ const searchInput =
   );
 
 
+function rmNormalizeSearchText(value) {
+  return String(value || "")
+    .toLocaleLowerCase("bn")
+    .replace(/[ড়ঢ়]/g, "ড়")
+    .replace(/[\\s_-]+/g, " ")
+    .trim();
+}
+
+function rmSearchTerms(query) {
+  const q = rmNormalizeSearchText(query);
+  if (!q) return [];
+  const groups = [
+    ["ঘড়ি", "ঘড়ি", "ঘড়ী", "ঘড়ী", "watch", "watches", "wristwatch", "wrist watches", "timepiece"],
+    ["ব্যাগ", "bag", "bags", "backpack", "handbag"],
+    ["ওয়ালেট", "ওয়ালেট", "wallet", "wallets"],
+    ["বেল্ট", "belt", "belts"],
+    ["ইলেকট্রনিক্স", "electronics", "electronic"],
+    ["ফ্যাশন", "fashion", "accessories", "accessory"]
+  ];
+  const matched = groups.find(group => group.some(term => {
+    const normalized = rmNormalizeSearchText(term);
+    return normalized === q || q.includes(normalized) || normalized.includes(q);
+  }));
+  return matched ? [...new Set([q, ...matched.map(rmNormalizeSearchText)])] : [q];
+}
+
+function rmProductMatchesSearch(product, query) {
+  const terms = rmSearchTerms(query);
+  if (!terms.length) return true;
+  const searchable = rmNormalizeSearchText([
+    product.name, product.cat, product.description, product.specifications
+  ].join(" "));
+  return terms.some(term => searchable.includes(term));
+}
+
 if (searchInput) {
-
-  searchInput.addEventListener(
-    "input",
-    e => {
-
-      const q =
-        e.target.value
-          .toLowerCase();
-
-
-      renderProducts(
-
-        products.filter(
-          p =>
-
-            (
-              selectedCat ===
-              "All Products" ||
-              p.cat === selectedCat
-            )
-
-            &&
-
-            p.name
-              .toLowerCase()
-              .includes(q)
-
-        )
-
-      );
-
-    }
-  );
-
+  searchInput.addEventListener("input", e => {
+    const q = e.target.value;
+    selectedCat = "All Products";
+    const matches = products.filter(p => rmProductMatchesSearch(p, q));
+    renderProducts(matches);
+    const heading = document.querySelector("#products .section-head h2");
+    if (heading) heading.textContent = q.trim() ? `Search Results (${matches.length})` : "Featured Products";
+  });
 }
 
 
