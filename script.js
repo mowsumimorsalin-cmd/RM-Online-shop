@@ -3051,9 +3051,10 @@ async function rmLoadProductReviews(productId) {
   const closeButton=document.getElementById("rmWelcomeClose");
   const exploreLink=document.getElementById("rmWelcomeExplore");
   const storageKey="rmOnlineShopWelcomeShown_v1";
+  const previewMode=new URLSearchParams(window.location.search).get("welcome")==="preview";
   let alreadyShown=false;
   try{alreadyShown=localStorage.getItem(storageKey)==="yes";}catch(error){}
-  if(alreadyShown) return;
+  if(alreadyShown && !previewMode) return;
 
   let closed=false;
   let autoCloseTimer=null;
@@ -3071,7 +3072,9 @@ async function rmLoadProductReviews(productId) {
   }
   window.setTimeout(()=>{
     if(closed) return;
-    try{localStorage.setItem(storageKey,"yes");}catch(error){}
+    if(!previewMode){
+      try{localStorage.setItem(storageKey,"yes");}catch(error){}
+    }
     overlay.style.display="grid";
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       overlay.classList.add("is-visible");
