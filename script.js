@@ -1184,7 +1184,7 @@ function openProduct(id) {
         ` : ""}
         <div class="detail-actions">
           <button class="primary" onclick="addToCart(${p.id});closeProductModal()">Add to Cart</button>
-          <button class="secondary" onclick="buyNow(${p.id});closeProductModal()">Buy Now</button>
+          <button class="secondary" onclick="closeProductModal();buyNow(${p.id})">Buy Now</button>
         </div>
       </div>
     </div>
