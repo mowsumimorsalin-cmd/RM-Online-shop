@@ -731,23 +731,14 @@ function renderProducts(
 function renderCategories() {
   const availableCategories = categories.filter(c => c !== "All Products");
   const grid = document.querySelector("#categoryGrid");
-  const quickLinks = document.querySelector("#categoryQuickLinks");
-
-  if (grid) {
-    grid.innerHTML = categories.map(c => `
-      <button type="button" class="category" onclick="filterCategory('${c.replace(/'/g, "\\'")}')">
-        <b>${c}</b>
-        <span>${c === "All Products" ? "View the full collection →" : "Explore collection →"}</span>
-      </button>
-    `).join("");
-  }
-
-  if (quickLinks) {
-    quickLinks.innerHTML = availableCategories.length
-      ? `<button type="button" class="rm-category-chip" onclick="filterCategory('All Products')">All Products</button>` +
-        availableCategories.map(c => `<button type="button" class="rm-category-chip" onclick="filterCategory('${c.replace(/'/g, "\\'")}')">${c}</button>`).join("")
-      : `<span class="rm-category-empty">নতুন পণ্য যোগ হলে ক্যাটাগরি এখানে দেখা যাবে</span>`;
-  }
+  const dropdown = document.querySelector("#categoryQuickLinks");
+  const safe = c => String(c).replace(/'/g, "\\'");
+  if (grid) grid.innerHTML = categories.map(c =>
+    '<button type="button" class="category" onclick="filterCategory(\'' + safe(c) + '\')"><b>' + c + '</b><span>' + (c === "All Products" ? "View the full collection →" : "Explore collection →") + '</span></button>'
+  ).join("");
+  if (dropdown) dropdown.innerHTML = availableCategories.length
+    ? availableCategories.map(c => '<button type="button" class="nav-category-option" onclick="filterCategory(\'' + safe(c) + '\')">' + c + '</button>').join("")
+    : '<span class="nav-category-empty">No categories yet</span>';
 }
 
 
@@ -2303,6 +2294,25 @@ const searchInput =
   document.querySelector(
     "#searchInput"
   );
+/* Animated search suggestions in the search box placeholder */
+(function rmAnimateSearchPlaceholder() {
+  if (!searchInput) return;
+  const examples = ["Search watches...", "Search bags...", "Search wallets...", "Search belts...", "Search products..."];
+  let exampleIndex = 0, charIndex = 0, deleting = false;
+  function typeNext() {
+    if (document.activeElement === searchInput || searchInput.value) {
+      searchInput.placeholder = "Type to search products...";
+      window.setTimeout(typeNext, 500); return;
+    }
+    const current = examples[exampleIndex];
+    searchInput.placeholder = current.slice(0, charIndex);
+    if (!deleting && charIndex < current.length) { charIndex++; window.setTimeout(typeNext, 105); }
+    else if (!deleting) { deleting = true; window.setTimeout(typeNext, 1150); }
+    else if (charIndex > 0) { charIndex--; window.setTimeout(typeNext, 42); }
+    else { deleting = false; exampleIndex = (exampleIndex + 1) % examples.length; window.setTimeout(typeNext, 300); }
+  }
+  typeNext();
+})();
 
 
 function rmNormalizeSearchText(value) {
