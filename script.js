@@ -3073,7 +3073,7 @@ async function rmLoadProductReviews(productId) {
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       overlay.classList.add("is-visible");
       overlay.setAttribute("aria-hidden","false");
-      autoCloseTimer=window.setTimeout(closeWelcome,3000);
+      autoCloseTimer=window.setTimeout(closeWelcome,5000);
     }));
     document.addEventListener("keydown",onKeyDown);
   },1200);
