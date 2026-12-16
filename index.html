@@ -39,7 +39,7 @@
       <input
         type="search"
         id="searchInput"
-        placeholder="Search watches, fashion and more..."
+        placeholder=" "
         aria-label="Search products"
       >
       <button type="button">Search</button>
@@ -56,15 +56,15 @@
   <!-- NAVIGATION -->
   <nav class="nav">
     <a href="#">Home</a>
-    <a href="#categories">Categories</a>
+    <div class="nav-category-menu">
+      <a href="#categories" aria-haspopup="true">Categories <span class="nav-category-arrow">▾</span></a>
+      <div class="nav-category-dropdown" id="categoryQuickLinks" aria-label="Product categories"></div>
+    </div>
     <a href="#products">Shop</a>
     <a href="#offers">Offers</a>
     <a href="#about">About Us</a>
     <a href="#contact">Contact</a>
   </nav>
-
-  <!-- QUICK CATEGORY LINKS: populated from available products -->
-  <div class="rm-category-quickbar" id="categoryQuickLinks" aria-label="Product categories"></div>
 
   <!-- FEATURED WATCH SLIDER: add future slides as more .rm-watch-marquee-item blocks -->
   <section class="rm-watch-marquee" id="rmWatchMarquee" aria-label="Featured products">
