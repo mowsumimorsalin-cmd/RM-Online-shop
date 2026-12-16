@@ -96,7 +96,7 @@ async function loadProductsFromSupabase() {
         discount: discount,
         icon: image,
         images: gallery,
-        rating: "★★★★★",
+        rating: "",
         description: product.description || "",
         specifications: product.specifications || "",
         stock: Number(product.stock || 0)
@@ -1151,6 +1151,18 @@ function openProduct(id) {
         </div>
       </div>
     </div>
+    <section class="rm-review-section" id="rmReviewSection" data-product-id="${Math.abs(Number(p.id))}">
+      <div class="rm-review-heading"><div><p class="eyebrow">CUSTOMER FEEDBACK</p><h3>Customer Reviews</h3></div><div id="rmReviewSummary" class="rm-review-summary">Loading reviews...</div></div>
+      <div id="rmReviewList" class="rm-review-list"><p>Loading approved reviews...</p></div>
+      <form id="rmReviewForm" class="rm-review-form">
+        <h4>Write a Review</h4>
+        <p>Your review will appear after admin approval.</p>
+        <label for="rmReviewName">Your name</label><input id="rmReviewName" type="text" maxlength="70" required placeholder="Enter your name">
+        <label for="rmReviewRating">Your rating</label><select id="rmReviewRating" required><option value="5">★★★★★ — 5 stars</option><option value="4">★★★★☆ — 4 stars</option><option value="3">★★★☆☆ — 3 stars</option><option value="2">★★☆☆☆ — 2 stars</option><option value="1">★☆☆☆☆ — 1 star</option></select>
+        <label for="rmReviewText">Your review</label><textarea id="rmReviewText" rows="4" maxlength="1200" required placeholder="Share your experience with this product"></textarea>
+        <button type="submit" class="primary" id="rmSubmitReview">Submit Review</button><div id="rmReviewMessage" role="status"></div>
+      </form>
+    </section>
   `;
 
   window.currentProductGallery = images;
@@ -1159,6 +1171,7 @@ function openProduct(id) {
   modal.classList.remove("hidden");
   document.body.classList.add("product-modal-open");
   attachProductGallerySwipe();
+  rmLoadProductReviews(Math.abs(Number(p.id)));
 }
 
 function closeProductModal() {
@@ -2942,3 +2955,74 @@ loadProductsFromSupabase();
   root.addEventListener("focusin",()=>clearInterval(timer));
   root.addEventListener("focusout",()=>{clearInterval(timer);timer=setInterval(()=>show(active+1),5000);});
 })();
+
+
+/* =========================================================
+   CUSTOMER REVIEWS — only admin-approved reviews are public
+========================================================= */
+async function rmLoadProductReviews(productId) {
+  const list = document.querySelector("#rmReviewList");
+  const summary = document.querySelector("#rmReviewSummary");
+  const form = document.querySelector("#rmReviewForm");
+  if (!list || !summary || !form) return;
+  try {
+    const { data, error } = await supabaseClient
+      .from("reviews").select("id,customer_name,rating,review_text,created_at")
+      .eq("product_id", productId).eq("approved", true)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    const reviews = Array.isArray(data) ? data : [];
+    if (!reviews.length) {
+      summary.textContent = "No reviews yet";
+      list.innerHTML = '<p class="rm-review-empty">Be the first to share an honest review.</p>';
+    } else {
+      const average = reviews.reduce((sum, item) => sum + Number(item.rating || 0), 0) / reviews.length;
+      summary.textContent = average.toFixed(1) + " / 5 · " + reviews.length + (reviews.length === 1 ? " review" : " reviews");
+      list.innerHTML = reviews.map(item => {
+        const name = escapeProductText(item.customer_name || "Customer");
+        const review = escapeProductText(item.review_text || "");
+        const stars = "★".repeat(Math.max(0, Math.min(5, Number(item.rating) || 0))) + "☆".repeat(5 - Math.max(0, Math.min(5, Number(item.rating) || 0)));
+        const date = item.created_at ? new Date(item.created_at).toLocaleDateString("en-GB") : "";
+        return '<article class="rm-review-card"><div class="rm-review-card-top"><strong>' + name + '</strong><span class="rm-review-stars">' + stars + '</span></div><p>' + review.replace(/\n/g, "<br>") + '</p><small>' + date + '</small></article>';
+      }).join("");
+    }
+  } catch (error) {
+    console.error("Review load error:", error);
+    summary.textContent = "Reviews unavailable";
+    list.innerHTML = '<p class="rm-review-empty">Reviews could not be loaded right now.</p>';
+  }
+  if (form.dataset.bound === "true") return;
+  form.dataset.bound = "true";
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const nameInput = form.querySelector("#rmReviewName");
+    const ratingInput = form.querySelector("#rmReviewRating");
+    const textInput = form.querySelector("#rmReviewText");
+    const submit = form.querySelector("#rmSubmitReview");
+    const message = form.querySelector("#rmReviewMessage");
+    const name = nameInput.value.trim();
+    const reviewText = textInput.value.trim();
+    const rating = Number(ratingInput.value);
+    if (!name || !reviewText || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+      message.textContent = "Please complete all review fields.";
+      return;
+    }
+    submit.disabled = true;
+    submit.textContent = "Submitting...";
+    message.textContent = "";
+    try {
+      const { error } = await supabaseClient.from("reviews").insert({
+        product_id: productId, customer_name: name, rating, review_text: reviewText, approved: false
+      });
+      if (error) throw error;
+      form.reset();
+      message.textContent = "Thank you. Your review has been submitted and will appear after admin approval.";
+    } catch (error) {
+      console.error("Review submit error:", error);
+      message.textContent = "Could not submit your review: " + (error.message || "Please try again.");
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "Submit Review";
+    }
+  });
+}
