@@ -90,7 +90,18 @@ async function loadProductsFromSupabase() {
       return {
         id: -Number(product.id),
         name: product.name || "Product",
-        cat: product.category || "Other",
+        cat: (function(value){
+          const raw = String(value || "").trim();
+          const key = raw.toLowerCase().replace(/[\\s_-]+/g, "");
+          if (["watch","watches","wristwatch","wristwatches"].includes(key)) return "Watches";
+          if (["wallet","wallets"].includes(key)) return "Wallets";
+          if (["belt","belts"].includes(key)) return "Belts";
+          if (["bag","bags"].includes(key)) return "Bags";
+          if (["fashionaccessory","fashionaccessories","accessory","accessories"].includes(key)) return "Fashion Accessories";
+          if (["electronics","electronic"].includes(key)) return "Electronics";
+          if (["homeliving","homeandliving","home"].includes(key)) return "Home & Living";
+          return raw || "Other";
+        })(product.category),
         price: price,
         old: oldPrice,
         discount: discount,
