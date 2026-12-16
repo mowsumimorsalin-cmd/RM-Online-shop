@@ -4811,13 +4811,14 @@ checkSession();
   const escReview=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   function mount(){
     const dashboard=document.getElementById("dashboard");
-    if(initialized||!dashboard||dashboard.style.display==="none"||typeof supabaseClient==="undefined") return;
+    const ownerContent=document.querySelector("#rmProductManager details > div");
+    if(initialized||!dashboard||dashboard.style.display==="none"||!ownerContent||typeof supabaseClient==="undefined") return;
     initialized=true;
     const section=document.createElement("section");
     section.id="rmReviewAdmin";
-    section.style.cssText="margin-top:24px;padding:20px;border:1px solid #dce5e4;border-radius:14px;background:#fff";
-    section.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0 0 5px">Customer Reviews</h2><p style="margin:0;color:#718087;font-size:13px">Approve genuine customer feedback before it appears on the website.</p></div><button type="button" id="rmReviewRefresh" style="background:#173e43;color:#fff">Refresh Reviews</button></div><div id="rmReviewAdminList" style="margin-top:16px"><div class="empty">Loading reviews...</div></div>`;
-    dashboard.appendChild(section);
+    section.style.cssText="margin-top:22px";
+    section.innerHTML=`<details style="border:1px solid #d9e2e8;border-radius:12px;background:#fff;overflow:hidden"><summary style="padding:15px 18px;cursor:pointer;font-weight:700;color:#173b43;background:#f3f7f6">Customer Reviews — Review Management</summary><div style="padding:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0 0 5px">Customer Reviews</h3><p style="margin:0;color:#718087;font-size:13px">Approve genuine customer feedback before it appears on the website.</p></div><button type="button" id="rmReviewRefresh" style="background:#173e43;color:#fff">Refresh Reviews</button></div><div id="rmReviewAdminList" style="margin-top:16px"><div class="empty">Loading reviews...</div></div></div></details>`;
+    ownerContent.appendChild(section);
     const list=section.querySelector("#rmReviewAdminList");
     async function load(){
       list.innerHTML='<div class="empty">Loading reviews...</div>';
@@ -4851,7 +4852,7 @@ checkSession();
     section.querySelector("#rmReviewRefresh").addEventListener("click",load);
     load();
   }
-  const watcher=setInterval(()=>{const d=document.getElementById("dashboard");if(d&&d.style.display!=="none"){clearInterval(watcher);mount();}},500);
+  const watcher=setInterval(()=>{const d=document.getElementById("dashboard");const owner=document.querySelector("#rmProductManager details > div");if(d&&d.style.display!=="none"&&owner&&typeof supabaseClient!=="undefined"){clearInterval(watcher);mount();}},500);
 })();
 </script>
 </body></html>
