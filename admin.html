@@ -3895,9 +3895,19 @@ checkSession();
           <input
             id="rmProductCategory"
             type="text"
-            placeholder="Category"
+            list="rmProductCategoryOptions"
+            placeholder="Choose or type a category (e.g. Watches)"
             style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ccc;border-radius:7px;"
           >
+          <datalist id="rmProductCategoryOptions">
+            <option value="Watches"></option>
+            <option value="Wallets"></option>
+            <option value="Belts"></option>
+            <option value="Bags"></option>
+            <option value="Fashion Accessories"></option>
+            <option value="Electronics"></option>
+            <option value="Home & Living"></option>
+          </datalist>
 
 
           <div style="
