@@ -147,6 +147,7 @@ async function loadProductsFromSupabase() {
 
     renderCategories();
     renderProducts();
+    rmLoadAllProductRatings();
 
   } catch (error) {
     console.error("Product loading error:", error);
@@ -595,6 +596,42 @@ function updateDeliveryCharge() {
    PRODUCT RENDER
 ========================================================= */
 
+/* =========================================================
+   PUBLIC PRODUCT RATINGS — approved customer reviews only
+========================================================= */
+async function rmLoadAllProductRatings() {
+  try {
+    const { data, error } = await supabaseClient
+      .from("reviews")
+      .select("product_id,rating")
+      .eq("approved", true);
+    if (error) throw error;
+
+    const grouped = new Map();
+    (data || []).forEach(review => {
+      const id = String(review.product_id);
+      if (!grouped.has(id)) grouped.set(id, []);
+      grouped.get(id).push(Number(review.rating) || 0);
+    });
+
+    document.querySelectorAll("[data-product-rating]").forEach(node => {
+      const ratings = grouped.get(String(node.dataset.productRating)) || [];
+      if (!ratings.length) {
+        node.innerHTML = '<span class="rm-rating-empty">No reviews yet</span>';
+        return;
+      }
+      const average = ratings.reduce((sum, value) => sum + value, 0) / ratings.length;
+      const rounded = Math.round(average);
+      node.innerHTML = '<span class="rm-card-stars" aria-label="' + average.toFixed(1) + ' out of 5 stars">' +
+        '★'.repeat(rounded) + '☆'.repeat(5 - rounded) +
+        '</span> <span class="rm-card-rating-text">' + average.toFixed(1) +
+        ' (' + ratings.length + (ratings.length === 1 ? ' review)' : ' reviews)') + '</span>';
+    });
+  } catch (error) {
+    console.error("Product rating summary error:", error);
+  }
+}
+
 function renderProducts(
   list = products
 ) {
@@ -630,8 +667,8 @@ function renderProducts(
           </h3>
 
 
-          <div class="stars">
-            ${p.rating}
+          <div class="stars rm-card-rating" data-product-rating="${Math.abs(Number(p.id))}">
+            ${p.rating || '<span class="rm-rating-empty">No reviews yet</span>'}
           </div>
 
 
