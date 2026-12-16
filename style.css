@@ -356,23 +356,40 @@ footer a{color:#d7e3e4}
 }
 
 
-/* Floating WhatsApp contact button — positioned opposite the Call Now button */
-#rmWhatsAppFloating{
-  position:fixed;left:18px;bottom:20px;z-index:99998;
-  display:flex;align-items:center;gap:9px;padding:12px 17px;
-  border-radius:999px;background:#25d366;color:#fff;
-  text-decoration:none;font-family:Arial,sans-serif;font-size:14px;font-weight:800;
-  box-shadow:0 5px 18px rgba(0,0,0,.18);
-  transition:transform .18s ease,box-shadow .18s ease;
+/* RM Online Shop — clean contact and social footer */
+.rm-footer{
+  display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:42px;
+  padding:58px clamp(22px,7vw,100px) 24px;
+  background:#20343d;color:#fff;border-top:3px solid #d5a64b;
 }
-#rmWhatsAppFloating:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(37,211,102,.3)}
-#rmWhatsAppFloating .rm-whatsapp-icon{
-  display:grid;place-items:center;width:25px;height:25px;border:2px solid #fff;
-  border-radius:50%;font-size:17px;line-height:1;font-weight:900;
+.rm-footer-brand{display:inline-block;color:#fff!important;font-size:23px;font-weight:850;
+  letter-spacing:1.2px;text-decoration:none;margin-bottom:10px}
+.rm-footer-about p{max-width:390px;color:#d2dddf;line-height:1.8;margin:8px 0 22px}
+.rm-footer h3{color:#fff;font-size:17px;margin:3px 0 19px}
+.rm-footer .rm-footer-social-title{font-size:14px;margin:0 0 11px;color:#e9d9b6}
+.rm-footer a{transition:color .18s ease,transform .18s ease}
+.rm-footer a:hover{color:#f1c76b;transform:translateX(2px)}
+.rm-footer-facebook,.rm-footer-action{
+  display:inline-flex;align-items:center;gap:11px;width:fit-content;
+  padding:10px 13px;border:1px solid #ffffff35;border-radius:10px;
+  color:#fff!important;text-decoration:none;font-size:14px;font-weight:700;
 }
-#rmWhatsAppFloating .rm-whatsapp-label{white-space:nowrap}
-@media(max-width:600px){
-  #rmWhatsAppFloating{left:12px;bottom:12px;padding:10px 13px;font-size:13px;gap:7px}
-  #rmWhatsAppFloating .rm-whatsapp-icon{width:22px;height:22px;font-size:15px}
+.rm-footer-facebook{background:#1769aa}
+.rm-footer-facebook svg{width:20px;height:20px;fill:#fff}
+.rm-footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.rm-footer-contact h3,.rm-footer-links h3{margin-bottom:7px}
+.rm-footer-action svg{width:21px;height:21px;fill:currentColor;flex:0 0 auto}
+.rm-footer-whatsapp{background:#168b55;border-color:#168b55}
+.rm-footer-messenger{background:#1768d5;border-color:#1768d5}
+.rm-footer-links a{display:block;color:#d2dddf;margin:10px 0;text-decoration:none;font-size:14px}
+.rm-footer .copyright{grid-column:1/-1;border-top:1px solid #ffffff30;
+  padding-top:18px;margin:8px 0 0;color:#b8c7ca;font-size:13px}
+@media(max-width:760px){
+  .rm-footer{grid-template-columns:1fr 1fr;gap:30px;padding:42px 6% 22px}
+  .rm-footer-about{grid-column:1/-1}
 }
-@media(prefers-reduced-motion:reduce){#rmWhatsAppFloating{transition:none}}
+@media(max-width:480px){
+  .rm-footer{grid-template-columns:1fr;gap:28px}
+  .rm-footer-about{grid-column:auto}
+  .rm-footer .copyright{grid-column:auto}
+}
