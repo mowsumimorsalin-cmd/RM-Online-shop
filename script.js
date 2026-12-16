@@ -1636,30 +1636,6 @@ function openCheckout(
         <datalist id="districtList"></datalist>
 
 
-        <!-- DELIVERY CHARGE INFO -->
-
-        <div
-          style="
-            margin-top:8px;
-            padding:10px 12px;
-            background:#f8f8f8;
-            border-radius:8px;
-            font-size:13px;
-            line-height:1.7;
-          "
-        >
-
-          <div>
-            Dhaka city delivery charge 80 taka
-          </div>
-
-          <div>
-            Outside Dhaka city delivery charge 120 taka
-          </div>
-
-        </div>
-
-
         <!-- THANA -->
 
         <label
@@ -2961,21 +2937,21 @@ loadProductsFromSupabase();
 
 
 
-/* RM featured watch carousel: waits on each slide, then moves to the next. */
+/* RM featured banner: hold each slide, animate the copy, then move right-to-left. */
 (function(){
   const root=document.getElementById("rmWatchMarquee");
   if(!root) return;
   const track=root.querySelector(".rm-watch-marquee-track");
   const slides=Array.from(track.querySelectorAll(".rm-watch-marquee-item"));
   const controls=root.querySelector(".rm-watch-slider-controls");
-  if(slides.length<2) return; // A single supplied slide remains still until more are added.
-  let active=0;
+  if(!track || slides.length<2) return;
+  let active=0, timer=null, paused=false;
   const dots=slides.map((slide,index)=>{
     const dot=document.createElement("button");
     dot.type="button";
     dot.className="rm-watch-slider-dot";
-    dot.setAttribute("aria-label","Show slide "+(index+1));
-    dot.addEventListener("click",()=>show(index));
+    dot.setAttribute("aria-label","Show banner "+(index+1));
+    dot.addEventListener("click",()=>{show(index);restart();});
     controls.appendChild(dot);
     return dot;
   });
@@ -2983,14 +2959,17 @@ loadProductsFromSupabase();
   function show(index){
     active=(index+slides.length)%slides.length;
     track.style.transform="translateX(-"+(active*100)+"%)";
+    slides.forEach((slide,i)=>slide.classList.toggle("is-active",i===active));
     dots.forEach((dot,i)=>dot.setAttribute("aria-current",i===active?"true":"false"));
   }
-  show(0);
-  let timer=setInterval(()=>show(active+1),5000);
-  root.addEventListener("mouseenter",()=>clearInterval(timer));
-  root.addEventListener("mouseleave",()=>{clearInterval(timer);timer=setInterval(()=>show(active+1),5000);});
-  root.addEventListener("focusin",()=>clearInterval(timer));
-  root.addEventListener("focusout",()=>{clearInterval(timer);timer=setInterval(()=>show(active+1),5000);});
+  function stop(){if(timer){clearInterval(timer);timer=null;}}
+  function start(){stop();if(!paused) timer=setInterval(()=>show(active+1),6500);}
+  function restart(){stop();start();}
+  root.addEventListener("mouseenter",()=>{paused=true;stop();});
+  root.addEventListener("mouseleave",()=>{paused=false;start();});
+  root.addEventListener("focusin",()=>{paused=true;stop();});
+  root.addEventListener("focusout",()=>{paused=false;start();});
+  show(0);start();
 })();
 
 
