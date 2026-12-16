@@ -941,3 +941,24 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 .rm-welcome-sparkle{font-size:30px;color:#c45d82}
 .rm-welcome-bangla{font-size:clamp(19px,4vw,23px)}
 @media(prefers-reduced-motion:reduce){.rm-welcome-petals i{animation:none;display:none}}
+
+
+/* Dynamic category links directly below the main navigation */
+.rm-category-quickbar{
+  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  padding:12px 5%;background:#fff8fa;border-bottom:1px solid #efd0da;
+}
+.rm-category-chip{
+  appearance:none;border:1px solid #e5b9c8;border-radius:999px;padding:8px 17px;
+  background:#fff;color:#762b49;font:700 13px/1.2 inherit;cursor:pointer;
+  transition:background .2s,color .2s,transform .2s;
+}
+.rm-category-chip:hover,.rm-category-chip:focus-visible{
+  background:#a83f62;color:#fff;transform:translateY(-1px);outline:none;
+}
+.rm-category-empty{color:#896977;font-size:13px}
+.category{appearance:none;width:100%;font:inherit;text-align:left;cursor:pointer}
+@media(max-width:600px){
+  .rm-category-quickbar{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:10px 14px;gap:8px}
+  .rm-category-chip{white-space:nowrap;flex:0 0 auto;padding:8px 13px;font-size:12px}
+}
