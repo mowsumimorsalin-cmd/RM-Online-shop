@@ -92,7 +92,7 @@ async function loadProductsFromSupabase() {
         name: product.name || "Product",
         cat: (function(value){
           const raw = String(value || "").trim();
-          const key = raw.toLowerCase().replace(/[\\s_-]+/g, "");
+    .replace(/[\s_-]+/g, " ")
           if (["watch","watches","wristwatch","wristwatches"].includes(key)) return "Watches";
           if (["wallet","wallets"].includes(key)) return "Wallets";
           if (["belt","belts"].includes(key)) return "Belts";
