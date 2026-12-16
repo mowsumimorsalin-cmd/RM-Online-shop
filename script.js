@@ -2909,3 +2909,36 @@ loadProductsFromSupabase();
 
 
 
+
+
+/* RM featured watch carousel: waits on each slide, then moves to the next. */
+(function(){
+  const root=document.getElementById("rmWatchMarquee");
+  if(!root) return;
+  const track=root.querySelector(".rm-watch-marquee-track");
+  const slides=Array.from(track.querySelectorAll(".rm-watch-marquee-item"));
+  const controls=root.querySelector(".rm-watch-slider-controls");
+  if(slides.length<2) return; // A single supplied slide remains still until more are added.
+  let active=0;
+  const dots=slides.map((slide,index)=>{
+    const dot=document.createElement("button");
+    dot.type="button";
+    dot.className="rm-watch-slider-dot";
+    dot.setAttribute("aria-label","Show slide "+(index+1));
+    dot.addEventListener("click",()=>show(index));
+    controls.appendChild(dot);
+    return dot;
+  });
+  controls.classList.add("is-visible");
+  function show(index){
+    active=(index+slides.length)%slides.length;
+    track.style.transform="translateX(-"+(active*100)+"%)";
+    dots.forEach((dot,i)=>dot.setAttribute("aria-current",i===active?"true":"false"));
+  }
+  show(0);
+  let timer=setInterval(()=>show(active+1),5000);
+  root.addEventListener("mouseenter",()=>clearInterval(timer));
+  root.addEventListener("mouseleave",()=>{clearInterval(timer);timer=setInterval(()=>show(active+1),5000);});
+  root.addEventListener("focusin",()=>clearInterval(timer));
+  root.addEventListener("focusout",()=>{clearInterval(timer);timer=setInterval(()=>show(active+1),5000);});
+})();
