@@ -4855,4 +4855,58 @@ checkSession();
   const watcher=setInterval(()=>{const d=document.getElementById("dashboard");const owner=document.querySelector("#rmProductManager details > div");if(d&&d.style.display!=="none"&&owner&&typeof supabaseClient!=="undefined"){clearInterval(watcher);mount();}},500);
 })();
 </script>
+<script>
+(function(){
+  const BUCKET="product-images", PATH="banners/home-hero.webp";
+  function mount(){
+    const dashboard=document.getElementById("dashboard");
+    if(!dashboard || dashboard.style.display==="none" || typeof supabaseClient==="undefined"){setTimeout(mount,500);return;}
+    if(document.getElementById("rmBannerManager")) return;
+    const wrap=document.createElement("section");
+    wrap.id="rmBannerManager";
+    wrap.style.cssText="margin:24px 0;background:#fff;border:1px solid #d9e2e8;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.05);overflow:hidden";
+    wrap.innerHTML =
+      '<details><summary style="padding:17px 20px;cursor:pointer;font-weight:700;color:#173b43;background:#f3f7f6;list-style-position:inside">Owner Tools — Homepage Banner<span style="display:block;margin:5px 0 0 22px;font-size:12px;font-weight:400;color:#667">Upload, replace or remove the main homepage banner image.</span></summary>' +
+      '<div style="padding:20px"><h3 style="margin:0 0 8px;color:#173b43">Homepage Banner Manager</h3>' +
+      '<p style="margin:0 0 14px;color:#667;font-size:13px;line-height:1.6">একটি ছবিতে তিনটি ঘড়ি একসাথে থাকা ব্যানারটি নির্বাচন করুন। নতুন ছবি আপলোড করলে ওয়েবসাইটের আগের ব্যানারটি বদলে যাবে।</p>' +
+      '<div style="background:#e5eeee;border-radius:10px;padding:10px;margin-bottom:14px"><img id="rmBannerPreview" alt="Current homepage banner preview" style="display:block;width:100%;max-height:230px;object-fit:contain;border-radius:7px"></div>' +
+      '<label for="rmBannerFile" style="display:block;font-weight:600;margin-bottom:7px">Choose banner image</label>' +
+      '<input id="rmBannerFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;padding:10px;border:1px solid #ccd6da;border-radius:8px;margin-bottom:12px">' +
+      '<div style="display:flex;gap:9px;flex-wrap:wrap"><button id="rmBannerUpload" type="button" style="background:#173f49;color:white;border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer">Upload / Replace Banner</button>' +
+      '<button id="rmBannerRemove" type="button" style="background:#fff;color:#a12c2c;border:1px solid #d7b4b4;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer">Remove Banner</button></div>' +
+      '<p id="rmBannerStatus" role="status" style="margin:12px 0 0;font-size:13px;color:#53636a">Recommended: clear wide image; JPG, PNG or WebP; maximum 8 MB.</p></div></details>';
+    dashboard.appendChild(wrap);
+    const preview=wrap.querySelector("#rmBannerPreview"), status=wrap.querySelector("#rmBannerStatus"), fileInput=wrap.querySelector("#rmBannerFile");
+    const publicUrl=()=>supabaseClient.storage.from(BUCKET).getPublicUrl(PATH).data.publicUrl;
+    preview.src=publicUrl()+"?v="+Date.now();
+    preview.onerror=()=>{preview.style.display="none";};
+    fileInput.addEventListener("change",()=>{
+      const f=fileInput.files && fileInput.files[0]; if(!f)return;
+      if(!["image/jpeg","image/png","image/webp"].includes(f.type)){status.textContent="Please choose a JPG, PNG or WebP image.";fileInput.value="";return;}
+      if(f.size>8*1024*1024){status.textContent="Image is larger than 8 MB.";fileInput.value="";return;}
+      preview.style.display="block";preview.src=URL.createObjectURL(f);status.textContent="Image selected. Click Upload / Replace Banner.";
+    });
+    wrap.querySelector("#rmBannerUpload").addEventListener("click",async()=>{
+      const file=fileInput.files && fileInput.files[0];if(!file){status.textContent="Please choose a banner image first.";return;}
+      const button=wrap.querySelector("#rmBannerUpload");button.disabled=true;button.textContent="Uploading...";status.textContent="Uploading banner image...";
+      try{
+        const result=await supabaseClient.storage.from(BUCKET).upload(PATH,file,{upsert:true,contentType:file.type,cacheControl:"0"});
+        if(result.error)throw result.error;
+        preview.style.display="block";preview.src=publicUrl()+"?v="+Date.now();status.textContent="Banner uploaded successfully. Refresh the homepage to see it.";fileInput.value="";
+      }catch(error){status.textContent="Upload failed: "+(error.message||"Check Storage permissions and try again.");}
+      finally{button.disabled=false;button.textContent="Upload / Replace Banner";}
+    });
+    wrap.querySelector("#rmBannerRemove").addEventListener("click",async()=>{
+      if(!confirm("Remove the custom homepage banner? The built-in image will be used instead."))return;
+      const button=wrap.querySelector("#rmBannerRemove");button.disabled=true;status.textContent="Removing banner...";
+      try{
+        const result=await supabaseClient.storage.from(BUCKET).remove([PATH]);if(result.error)throw result.error;
+        preview.src="assets/rm-watch-cover.webp";status.textContent="Custom banner removed. Built-in banner will be used.";
+      }catch(error){status.textContent="Could not remove banner: "+(error.message||"Check Storage permissions.");}
+      finally{button.disabled=false;}
+    });
+  }
+  const watcher=setInterval(()=>{const d=document.getElementById("dashboard");if(d&&d.style.display!=="none"&&typeof supabaseClient!=="undefined"){clearInterval(watcher);mount();}},500);
+})();
+</script>
 </body></html>
