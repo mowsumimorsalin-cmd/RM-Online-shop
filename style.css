@@ -1694,3 +1694,17 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
     transform:none!important;
   }
 }
+
+
+/* Motion target correction: animate the complete slide item, not its text or track */
+#rmWatchMarquee .rm-watch-marquee-track{
+  transform:none!important;
+  animation:none!important;
+}
+#rmWatchMarquee .rm-watch-marquee-item{
+  animation:rmHeroWholeSlide 5.2s ease-in-out infinite!important;
+  will-change:transform,opacity;
+}
+@media(prefers-reduced-motion:reduce){
+  #rmWatchMarquee .rm-watch-marquee-item{animation:none!important;transform:none!important}
+}
