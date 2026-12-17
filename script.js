@@ -2985,7 +2985,8 @@ loadProductsFromSupabase();
   const controls=root.querySelector(".rm-watch-slider-controls");
   if(!track) return;
 
-  const image="assets/rm-watch-cover.webp";
+  const fallbackImage="assets/rm-watch-cover.webp";
+  const image="https://bjcvebffuayrslsgntoq.supabase.co/storage/v1/object/public/product-images/banners/home-hero.webp?v="+Date.now();
   track.innerHTML=`
     <article class="rm-watch-marquee-item is-active">
       <img src="${image}" alt="Three featured watches displayed together">
@@ -2996,6 +2997,8 @@ loadProductsFromSupabase();
         <a href="#products">SHOP WATCHES <span aria-hidden="true">↗</span></a>
       </div>
     </article>`;
+  const heroImage=track.querySelector("img");
+  if(heroImage) heroImage.addEventListener("error",()=>{heroImage.src=fallbackImage;},{once:true});
   if(controls){
     controls.innerHTML="";
     controls.classList.remove("is-visible");
