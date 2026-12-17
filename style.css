@@ -1150,3 +1150,90 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
  .rm-detail-actions{grid-template-columns:1fr}
  .rm-detail-actions button{min-height:46px}
 }
+
+
+/* Premium full-width RM homepage hero carousel */
+#rmWatchMarquee{
+  position:relative!important;
+  width:calc(100% - 44px)!important;
+  max-width:1600px!important;
+  margin:22px auto 34px!important;
+  min-height:clamp(330px,34vw,470px)!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:1px solid #c9a45d!important;
+  border-radius:17px!important;
+  background:radial-gradient(ellipse at 76% 48%,#35434a 0%,#172329 38%,#090d10 78%)!important;
+  box-shadow:0 16px 42px #0b1a2020!important;
+  isolation:isolate;
+}
+#rmWatchMarquee:before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,#080d10 0%,#080d10 30%,#080d10df 43%,#080d1050 65%,#080d1010 100%);
+}
+#rmWatchMarquee:after{display:none!important}
+#rmWatchMarquee .rm-watch-marquee-viewport{position:relative;z-index:0;width:100%;height:100%;min-height:inherit;overflow:hidden}
+#rmWatchMarquee .rm-watch-marquee-track{display:flex!important;width:100%!important;height:100%;min-height:inherit;align-items:stretch;animation:none!important;transition:transform .85s cubic-bezier(.22,.75,.25,1)!important;will-change:transform}
+#rmWatchMarquee .rm-watch-marquee-item{
+  position:relative;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  flex:0 0 100%!important;width:100%!important;min-height:inherit!important;height:auto!important;
+  box-sizing:border-box!important;padding:52px clamp(30px,7.5vw,112px)!important;gap:0!important;overflow:hidden
+}
+#rmWatchMarquee .rm-watch-marquee-item>img{
+  position:absolute!important;z-index:0;right:3.5%!important;top:5%!important;
+  width:57%!important;height:90%!important;max-width:none!important;max-height:none!important;
+  object-fit:contain!important;object-position:center!important;border-radius:8px!important;
+  filter:drop-shadow(0 22px 28px #0009)!important;opacity:0;transform:translateX(34px) scale(.96);
+  transition:opacity .8s ease,transform 1s cubic-bezier(.2,.7,.2,1)!important;
+}
+#rmWatchMarquee .rm-watch-marquee-item.is-active>img{opacity:1;transform:translateX(0) scale(1)}
+#rmWatchMarquee .rm-watch-marquee-copy{
+  position:relative;z-index:2;min-width:0!important;width:min(48%,560px);max-width:560px!important;
+  color:#fff!important;padding:5px 0 14px!important;opacity:0;transform:translateY(22px);
+  transition:opacity .65s ease .12s,transform .7s cubic-bezier(.2,.7,.2,1) .12s!important
+}
+#rmWatchMarquee .is-active .rm-watch-marquee-copy{opacity:1;transform:translateY(0)}
+#rmWatchMarquee .rm-watch-eyebrow{font-size:11px!important;letter-spacing:2.5px!important;color:#e5c47e!important;margin:0 0 18px!important}
+#rmWatchMarquee .rm-watch-marquee-copy h2{
+  color:#fff!important;font-family:Georgia,"Times New Roman",serif!important;
+  font-size:clamp(35px,5.1vw,68px)!important;line-height:1.03!important;letter-spacing:-1.3px!important;
+  font-weight:500!important;margin:0 0 18px!important;text-transform:none!important
+}
+#rmWatchMarquee .rm-watch-marquee-copy h2 em{font-style:normal;color:#d9b66c}
+#rmWatchMarquee .rm-watch-marquee-copy p{max-width:440px!important;color:#d6dadd!important;font-size:clamp(13px,1.25vw,16px)!important;line-height:1.75!important;margin:0 0 25px!important}
+#rmWatchMarquee .rm-watch-marquee-copy a{
+  display:inline-flex!important;align-items:center;gap:18px;padding:14px 23px!important;
+  border-radius:5px!important;background:linear-gradient(135deg,#e5c47b,#b98b43)!important;
+  color:#172027!important;font-size:11px!important;font-weight:900!important;letter-spacing:1.2px!important;
+  text-decoration:none!important;box-shadow:0 8px 22px #0005!important;transition:transform .2s,filter .2s!important
+}
+#rmWatchMarquee .rm-watch-marquee-copy a:hover{transform:translateY(-3px);filter:brightness(1.08)}
+#rmWatchMarquee .rm-watch-slider-controls{position:absolute!important;z-index:5;left:50%!important;bottom:17px!important;transform:translateX(-50%)!important;gap:9px!important}
+#rmWatchMarquee .rm-watch-slider-dot{width:9px!important;height:9px!important;border:1px solid #ffffff70!important;background:#ffffff75!important}
+#rmWatchMarquee .rm-watch-slider-dot[aria-current="true"]{width:25px!important;background:#e5c47b!important;border-color:#e5c47b!important}
+#rmWatchMarquee .rm-watch-arrow{
+  position:absolute;z-index:6;top:50%;transform:translateY(-50%);width:40px;height:40px;
+  display:grid;place-items:center;border:1px solid #ffffff65;border-radius:50%;
+  background:#111a;color:#fff;font-size:27px;line-height:1;cursor:pointer;transition:background .2s,border-color .2s
+}
+#rmWatchMarquee .rm-watch-arrow:hover{background:#c59a4d;border-color:#e7c77f;color:#111}
+#rmWatchMarquee .rm-watch-prev{left:15px}
+#rmWatchMarquee .rm-watch-next{right:15px}
+@media(max-width:700px){
+ #rmWatchMarquee{width:calc(100% - 22px)!important;margin:14px auto 25px!important;min-height:330px!important;border-radius:12px!important}
+ #rmWatchMarquee .rm-watch-marquee-item{min-height:330px!important;padding:38px 26px 48px!important;align-items:flex-end!important}
+ #rmWatchMarquee .rm-watch-marquee-item>img{right:-5%!important;top:0!important;width:100%!important;height:100%!important;opacity:.34;object-position:center!important}
+ #rmWatchMarquee:before{background:linear-gradient(90deg,#080d10ed 0%,#080d10c9 55%,#080d1066 100%)}
+ #rmWatchMarquee .rm-watch-marquee-copy{width:88%;max-width:480px;padding-bottom:5px!important}
+ #rmWatchMarquee .rm-watch-eyebrow{font-size:9px!important;letter-spacing:1.5px!important;margin-bottom:12px!important}
+ #rmWatchMarquee .rm-watch-marquee-copy h2{font-size:clamp(30px,8vw,43px)!important;margin-bottom:12px!important}
+ #rmWatchMarquee .rm-watch-marquee-copy p{font-size:12px!important;line-height:1.55!important;margin-bottom:17px!important}
+ #rmWatchMarquee .rm-watch-marquee-copy a{padding:11px 16px!important;font-size:10px!important}
+ #rmWatchMarquee .rm-watch-arrow{width:31px;height:31px;font-size:21px}
+ #rmWatchMarquee .rm-watch-prev{left:8px}
+ #rmWatchMarquee .rm-watch-next{right:8px}
+ #rmWatchMarquee .rm-watch-slider-controls{bottom:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #rmWatchMarquee .rm-watch-marquee-track,#rmWatchMarquee .rm-watch-marquee-item>img,#rmWatchMarquee .rm-watch-marquee-copy{transition:none!important}
+}
