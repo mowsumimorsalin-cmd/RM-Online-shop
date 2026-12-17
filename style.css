@@ -1619,3 +1619,78 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   #rmWatchMarquee .rm-watch-marquee-copy p{font-size:10px!important;line-height:1.5!important;margin-bottom:10px!important}
   #rmWatchMarquee .rm-watch-marquee-copy a{font-size:9px!important;padding:9px 11px!important;gap:8px!important}
 }
+
+
+/* FINAL HERO QUALITY + FULL-SLIDE MOTION REVISION */
+#rmWatchMarquee,
+#rmWatchMarquee .rm-watch-marquee-item{
+  background:#f4efe5!important;
+  border-color:#dfd3bd!important;
+}
+#rmWatchMarquee .rm-watch-marquee-track{
+  display:flex!important;
+  width:100%!important;
+  min-height:inherit!important;
+  transform:translateX(100%)!important;
+  animation:rmHeroWholeSlide 5.2s ease-in-out infinite!important;
+  transition:none!important;
+  will-change:transform;
+}
+#rmWatchMarquee .rm-watch-marquee-item{
+  flex:0 0 100%!important;
+  width:100%!important;
+  background:#f4efe5!important;
+}
+#rmWatchMarquee .rm-watch-marquee-item>img{
+  opacity:1!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+  image-rendering:auto!important;
+  transform:none!important;
+  transition:none!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+#rmWatchMarquee .rm-watch-marquee-copy{
+  animation:none!important;
+  opacity:1!important;
+  transform:none!important;
+  color:#23453b!important;
+}
+#rmWatchMarquee .rm-watch-marquee-copy>*{animation:none!important}
+#rmWatchMarquee .rm-watch-eyebrow{color:#9a7541!important}
+#rmWatchMarquee .rm-watch-marquee-copy h2{color:#23453b!important}
+#rmWatchMarquee .rm-watch-marquee-copy h2 em{color:#a47b43!important}
+#rmWatchMarquee .rm-watch-marquee-copy p{color:#56665c!important}
+#rmWatchMarquee .rm-watch-marquee-copy a{
+  background:#23453b!important;
+  border-color:#23453b!important;
+  color:#fff!important;
+}
+@keyframes rmHeroWholeSlide{
+  0%{transform:translateX(100%)}
+  15%{transform:translateX(0)}
+  78%{transform:translateX(0)}
+  100%{transform:translateX(-100%)}
+}
+@media(max-width:700px){
+  #rmWatchMarquee .rm-watch-marquee-item{background:#f4efe5!important}
+  #rmWatchMarquee .rm-watch-marquee-item>img{
+    opacity:1!important;
+    mix-blend-mode:normal!important;
+    filter:none!important;
+    width:43vw!important;
+    max-width:46%!important;
+    height:190px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #rmWatchMarquee .rm-watch-marquee-track{
+    animation:none!important;
+    transform:none!important;
+  }
+}
