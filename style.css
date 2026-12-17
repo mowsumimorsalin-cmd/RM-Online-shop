@@ -1039,7 +1039,6 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 .product{position:relative}
 .rm-personal-products{margin-top:28px;padding:20px;border:1px solid #f0d5df;border-radius:16px;background:#fff9fb}
 .rm-personal-products[hidden]{display:none!important}
-.rm-share-product{background:#fff0f5!important;color:#762b49!important;border:1px solid #e9bdcc!important}
 @media(max-width:600px){.rm-personal-products{padding:12px;margin-top:18px}}
 
 
