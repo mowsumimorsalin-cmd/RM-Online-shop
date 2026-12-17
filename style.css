@@ -1708,3 +1708,18 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 @media(prefers-reduced-motion:reduce){
   #rmWatchMarquee .rm-watch-marquee-item{animation:none!important;transform:none!important}
 }
+
+
+/* RM hero palette refresh: cool sea-glass backdrop */
+#rmWatchMarquee,#rmWatchMarquee .rm-watch-marquee-item{
+  background:linear-gradient(118deg,#e5eeee 0%,#cbdedd 54%,#b7d1d0 100%)!important;
+  border-color:#b8cecc!important;
+}
+#rmWatchMarquee .rm-watch-marquee-copy{color:#163e49!important}
+#rmWatchMarquee .rm-watch-eyebrow{color:#a06f35!important}
+#rmWatchMarquee .rm-watch-marquee-copy h2{color:#153d49!important}
+#rmWatchMarquee .rm-watch-marquee-copy h2 em{color:#a16f35!important}
+#rmWatchMarquee .rm-watch-marquee-copy p{color:#49636a!important}
+#rmWatchMarquee .rm-watch-marquee-copy a{background:#173f49!important;border-color:#173f49!important;color:#fff!important}
+#rmWatchMarquee .rm-watch-marquee-item>img{image-rendering:auto!important;filter:contrast(1.035) saturate(1.025)!important}
+@media(max-width:700px){#rmWatchMarquee .rm-watch-marquee-item{background:linear-gradient(118deg,#e5eeee 0%,#cbdedd 54%,#b7d1d0 100%)!important}}
