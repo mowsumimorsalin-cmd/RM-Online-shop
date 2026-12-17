@@ -710,16 +710,6 @@ label{
 
   </div>
 
-  <section id="rmSalesDashboard" style="margin:18px 0;padding:18px;border:1px solid #ead1dc;border-radius:14px;background:linear-gradient(135deg,#fff8fb,#fff)">
-    <div style="margin-bottom:13px"><h3 style="margin:0 0 4px;color:#762b49">Sales Dashboard</h3><small style="color:#806875">Revenue is calculated from orders marked Delivered only.</small></div>
-    <div class="stats" style="margin:0">
-      <div class="stat"><strong id="rmSalesDelivered">0</strong>Delivered Orders</div>
-      <div class="stat"><strong id="rmSalesRevenue">৳0</strong>Delivered Revenue</div>
-      <div class="stat"><strong id="rmSalesAverage">৳0</strong>Average Delivered Order</div>
-      <div class="stat"><strong id="rmSalesBest">—</strong>Best-selling Product</div>
-    </div>
-  </section>
-
 
   <!-- SEARCH -->
 
@@ -1281,24 +1271,6 @@ function updateStats(){
   ).textContent =
     countStatus("cancelled");
 
-  const delivered = allOrders.filter(order => String(order.status || "").toLowerCase() === "delivered");
-  const revenue = delivered.reduce((sum, order) => sum + Number(order.total || 0), 0);
-  const average = delivered.length ? revenue / delivered.length : 0;
-  const sold = new Map();
-  delivered.forEach(order => {
-    let items = order.products;
-    if (typeof items === "string") { try { items = JSON.parse(items); } catch (_) { items = []; } }
-    (Array.isArray(items) ? items : []).forEach(item => {
-      const name = String(item.name || "Product");
-      sold.set(name, (sold.get(name) || 0) + Number(item.quantity || item.qty || 0));
-    });
-  });
-  const best = [...sold.entries()].sort((a,b) => b[1]-a[1])[0];
-  const set = (id, value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
-  set("rmSalesDelivered", delivered.length.toLocaleString());
-  set("rmSalesRevenue", "৳" + revenue.toLocaleString("en-BD"));
-  set("rmSalesAverage", "৳" + Math.round(average).toLocaleString("en-BD"));
-  set("rmSalesBest", best ? best[0] + " (" + best[1] + ")" : "—");
 }
 
 
