@@ -368,17 +368,13 @@ function findDistrict(input) {
 ========================================================= */
 
 function getDeliveryCharge(district) {
-  const validDistrict = findDistrict(district);
+  const rawDistrict = String(district || "").trim();
+  if (!rawDistrict) return 80;
 
-  if (district && !validDistrict) {
-    return 0;
-  }
+  const validDistrict = findDistrict(rawDistrict);
+  if (!validDistrict) return 0;
 
-  if (normalizeText(validDistrict) === "dhaka") {
-    return 80;
-  }
-
-  return 120;
+  return normalizeText(validDistrict) === "dhaka" ? 80 : 120;
 }
 
 
@@ -2340,18 +2336,33 @@ function rmSearchTerms(query) {
   const q = rmNormalizeSearchText(query);
   if (!q) return [];
   const groups = [
-    ["ঘড়ি", "ঘড়ি", "ঘড়ী", "ঘড়ী", "watch", "watches", "wristwatch", "wrist watches", "timepiece"],
-    ["ব্যাগ", "bag", "bags", "backpack", "handbag"],
-    ["ওয়ালেট", "ওয়ালেট", "wallet", "wallets"],
-    ["বেল্ট", "belt", "belts"],
+    ["ঘড়ি", "ঘড়ি", "ঘড়ী", "ঘড়ী", "watch", "watches", "wristwatch", "wrist watches", "timepiece", "ghori", "ghory", "ghuri"],
+    ["ব্যাগ", "bag", "bags", "backpack", "handbag", "beg"],
+    ["ওয়ালেট", "ওয়ালেট", "wallet", "wallets", "wolet", "walet"],
+    ["বেল্ট", "belt", "belts", "belt"],
     ["ইলেকট্রনিক্স", "electronics", "electronic"],
     ["ফ্যাশন", "fashion", "accessories", "accessory"]
   ];
+  const distance = (a, b) => {
+    if (Math.abs(a.length - b.length) > 2) return 99;
+    let prev = Array.from({length:b.length + 1}, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i];
+      for (let j = 1; j <= b.length; j++) {
+        row[j] = Math.min(row[j-1] + 1, prev[j] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      }
+      prev = row;
+    }
+    return prev[b.length];
+  };
+  const tokens = q.split(" ").filter(Boolean);
   const matched = groups.find(group => group.some(term => {
     const normalized = rmNormalizeSearchText(term);
-    return normalized === q || q.includes(normalized) || normalized.includes(q);
+    return normalized === q || q.includes(normalized) || normalized.includes(q) ||
+      (q.length >= 4 && distance(q, normalized) <= (q.length >= 7 ? 2 : 1));
   }));
-  return matched ? [...new Set([q, ...matched.map(rmNormalizeSearchText)])] : [q];
+  const aliases = matched ? matched.map(rmNormalizeSearchText) : [];
+  return [...new Set([q, ...aliases])];
 }
 
 function rmProductMatchesSearch(product, query) {
@@ -2360,10 +2371,25 @@ function rmProductMatchesSearch(product, query) {
   const searchable = rmNormalizeSearchText([
     product.name, product.cat, product.description, product.specifications
   ].join(" "));
-  return terms.some(term => searchable.includes(term));
+  const words = searchable.split(" ").filter(Boolean);
+  const distance = (a, b) => {
+    if (Math.abs(a.length - b.length) > 2) return 99;
+    let prev = Array.from({length:b.length + 1}, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i];
+      for (let j = 1; j <= b.length; j++) row[j] = Math.min(row[j-1]+1, prev[j]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      prev = row;
+    }
+    return prev[b.length];
+  };
+  return terms.some(term => {
+    if (searchable.includes(term)) return true;
+    return term.length >= 4 && words.some(word => distance(term, word) <= (term.length >= 7 ? 2 : 1));
+  });
 }
 
 if (searchInput) {
+  let previousQuery = "";
   searchInput.addEventListener("input", e => {
     const q = e.target.value;
     selectedCat = "All Products";
@@ -2371,6 +2397,10 @@ if (searchInput) {
     renderProducts(matches);
     const heading = document.querySelector("#products .section-head h2");
     if (heading) heading.textContent = q.trim() ? `Search Results (${matches.length})` : "Featured Products";
+    if (q.trim() && !previousQuery.trim()) {
+      document.querySelector("#products")?.scrollIntoView({behavior:"smooth", block:"start"});
+    }
+    previousQuery = q;
   });
 }
 
@@ -2511,8 +2541,12 @@ loadProductsFromSupabase();
     const validDistrict =
       findDistrict(district);
 
+    if (!String(district || "").trim()) {
+      return 80;
+    }
+
     if (!validDistrict) {
-      return 120;
+      return 0;
     }
 
     return normalizeText(validDistrict) === "dhaka"
@@ -2571,7 +2605,7 @@ loadProductsFromSupabase();
     const selectedText =
       district
         ? `${district} delivery charge: ${money(deliveryCharge)}`
-        : "No district selected: Outside Dhaka charge assumed ৳120";
+        : "No district selected: Dhaka delivery charge assumed ৳80";
 
 
     deliveryBox.querySelector(
