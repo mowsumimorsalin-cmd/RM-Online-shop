@@ -748,34 +748,21 @@ function filterCategory(c) {
    ADD TO CART
 ========================================================= */
 
-function addToCart(id) {
+function addToCart(id, quantity = 1) {
 
   id = Number(id);
+  quantity = Math.max(1, Math.floor(Number(quantity) || 1));
 
-  const item =
-    cart.find(
-      x => Number(x.id) === id
-    );
-
+  const item = cart.find(x => Number(x.id) === id);
 
   if (item) {
-
-    item.qty++;
-
+    item.qty += quantity;
   } else {
-
-    cart.push({
-      id: id,
-      qty: 1
-    });
-
+    cart.push({ id: id, qty: quantity });
   }
 
-
   saveCart();
-
   openCart();
-
 }
 
 
@@ -783,20 +770,14 @@ function addToCart(id) {
    BUY NOW
 ========================================================= */
 
-function buyNow(id) {
+function buyNow(id, quantity = 1) {
 
-  currentCheckoutItems = [
-    {
-      id: id,
-      qty: 1
-    }
-  ];
+  currentCheckoutItems = [{
+    id: Number(id),
+    qty: Math.max(1, Math.floor(Number(quantity) || 1))
+  }];
 
-
-  openCheckout(
-    currentCheckoutItems
-  );
-
+  openCheckout(currentCheckoutItems);
 }
 
 
@@ -1076,6 +1057,13 @@ function getProductSpecificationRows(product) {
   return rows;
 }
 
+function changeProductDetailQty(delta) {
+  const field = document.querySelector("#rmDetailQty");
+  if (!field) return;
+  const next = Math.max(1, Math.min(99, (Number(field.value) || 1) + Number(delta || 0)));
+  field.value = String(next);
+}
+
 function openProduct(id) {
   const p = products.find(x => Number(x.id) === Number(id));
   if (!p) return;
@@ -1086,6 +1074,7 @@ function openProduct(id) {
   const images = Array.isArray(p.images) && p.images.length
     ? p.images
     : (p.imageUrl ? [p.imageUrl] : []);
+  window.currentProductDetailId = Number(p.id);
   const safeName = escapeProductText(p.name || "Product");
   const specs = getProductSpecificationRows(p);
   const descriptionText = String(p.description || "").split(/\r?\n/)
@@ -1128,28 +1117,37 @@ function openProduct(id) {
     </div>
   ` : `<div class="detail-img">${p.icon || "🛍️"}</div>`;
 
+  const discountPercent = Number(p.old) > Number(p.price) ? Math.round((Number(p.old) - Number(p.price)) / Number(p.old) * 100) : 0;
   modalContent.innerHTML = `
-    <div class="detail-grid">
-      <div class="detail-media">${imageMarkup}</div>
-      <div class="detail-info">
+    <div class="rm-product-detail-layout">
+      <div class="rm-detail-gallery-column">
+        <div class="rm-detail-breadcrumb"><span>RM ONLINE SHOP</span><i>›</i><span>${escapeProductText(p.cat || "Products")}</span><i>›</i><b>${safeName}</b></div>
+        <div class="detail-media">${imageMarkup}</div>
+      </div>
+      <div class="detail-info rm-detail-purchase">
         <p class="eyebrow">${escapeProductText(p.cat || "RM ONLINE SHOP")}</p>
         <h2>${safeName}</h2>
-        <div class="stars">${p.rating || ""}</div>
-        <div class="price"><b>${money(p.price)}</b>${p.old > p.price ? `<span class="old">${money(p.old)}</span>` : ""}</div>
-        <p class="product-stock">${p.stock > 0 ? "Available to order" : "Contact us for availability"}</p>
-        ${descriptionText ? `<p class="product-description">${escapeProductText(descriptionText).replace(/\n/g, "<br>")}</p>` : ""}
+        ${p.rating ? `<div class="stars">${p.rating}</div>` : ""}
+        <div class="rm-detail-price-row">
+          <strong class="rm-detail-current-price">${money(p.price)}</strong>
+          ${p.old > p.price ? `<span class="old">${money(p.old)}</span><span class="rm-detail-discount">${discountPercent}% OFF</span>` : ""}
+        </div>
+        <div class="rm-detail-stock-line"><span class="rm-stock-dot"></span><span>${p.stock > 0 ? "In Stock" : "Please contact us to check availability"}</span></div>
+        ${descriptionText ? `<p class="product-description rm-detail-description">${escapeProductText(descriptionText).replace(/\n/g, "<br>")}</p>` : ""}
         ${specs.length ? `
-          <section class="specification-section">
-            <h3>Product Specifications</h3>
+          <section class="specification-section rm-detail-specs">
+            <h3>Product Details</h3>
             <table class="specification-table"><tbody>
               ${specs.map(([key,value]) => `<tr><th>${escapeProductText(key)}</th><td>${escapeProductText(value)}</td></tr>`).join("")}
             </tbody></table>
           </section>
         ` : ""}
-        <div class="detail-actions">
-          <button class="primary" onclick="addToCart(${p.id});closeProductModal()">Add to Cart</button>
-          <button class="secondary" onclick="closeProductModal();buyNow(${p.id})">Buy Now</button>
+        <div class="rm-detail-quantity-wrap"><label for="rmDetailQty">Quantity</label><div class="rm-detail-quantity"><button type="button" onclick="changeProductDetailQty(-1)" aria-label="Decrease quantity">−</button><input id="rmDetailQty" type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Product quantity"><button type="button" onclick="changeProductDetailQty(1)" aria-label="Increase quantity">+</button></div></div>
+        <div class="detail-actions rm-detail-actions">
+          <button class="primary" onclick="addToCart(${p.id}, document.querySelector('#rmDetailQty')?.value);closeProductModal()">🛒 Add to Cart</button>
+          <button class="secondary" onclick="closeProductModal();buyNow(${p.id}, document.querySelector('#rmDetailQty')?.value)">Buy Now</button>
         </div>
+        <div class="rm-detail-benefits"><div><b>✓</b><span><strong>Home Delivery</strong><small>Across Bangladesh</small></span></div><div><b>↺</b><span><strong>Order Support</strong><small>Phone confirmation</small></span></div><div><b>৳</b><span><strong>Cash on Delivery</strong><small>Pay on delivery</small></span></div></div>
       </div>
     </div>
     <section class="rm-review-section" id="rmReviewSection" data-product-id="${Math.abs(Number(p.id))}">
