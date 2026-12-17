@@ -3008,6 +3008,7 @@ loadProductsFromSupabase();
       });
     }
     if(!photos.length) photos.push({url:"assets/rm-watch-cover.webp",name:"Featured watches"});
+    while(photos.length<3) photos.push(photos[photos.length%photos.length]);
     return photos.slice(0,4);
   }
   function escapeAttr(value){return String(value||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
