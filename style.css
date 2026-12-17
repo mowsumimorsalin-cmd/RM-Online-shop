@@ -1041,3 +1041,35 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 .rm-personal-products[hidden]{display:none!important}
 .rm-share-product{background:#fff0f5!important;color:#762b49!important;border:1px solid #e9bdcc!important}
 @media(max-width:600px){.rm-personal-products{padding:12px;margin-top:18px}}
+
+
+/* Clearer, stronger descriptive text for comfortable reading */
+.hero p:not(.eyebrow),
+.trust-heading > p:last-child,
+.trust-card p,
+.about-box p,
+.contact > div p:not(.eyebrow),
+.rm-footer-description,
+.product-description,
+#productModal p,
+#modalContent p,
+.rm-review-card p {
+  font-weight: 600;
+  line-height: 1.8;
+  color: #654957;
+}
+.trust-card p,
+.about-box p,
+.contact > div p:not(.eyebrow),
+.rm-footer-description {
+  font-size: 15px;
+}
+@media(max-width:600px){
+  .trust-card p,
+  .about-box p,
+  .contact > div p:not(.eyebrow),
+  .rm-footer-description {
+    font-size: 14px;
+    line-height: 1.85;
+  }
+}
