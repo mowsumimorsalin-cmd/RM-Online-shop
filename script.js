@@ -3023,7 +3023,7 @@ loadProductsFromSupabase();
   function restart(){stop();start();}
   function render(){
     const photos=makeSlideData();
-    const changed=photos.map(x=>x.url).join("|")!==slides.map(x=>x.dataset.photo).join("|");
+    const changed=photos.map(x=>x.url).join("|")!==slides.map(x=>x.photo.url).join("|");
     if(!changed)return;
     slides=photos.map((photo,index)=>{
       const text=copy[index%copy.length];
