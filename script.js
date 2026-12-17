@@ -2977,92 +2977,33 @@ loadProductsFromSupabase();
 
 
 
-/* RM homepage hero: use uploaded watch gallery photos and rotate automatically. */
+/* RM homepage hero: keep the original three-watch composite and repeat one text slide. */
 (function(){
   const root=document.getElementById("rmWatchMarquee");
   if(!root) return;
   const track=root.querySelector(".rm-watch-marquee-track");
   const controls=root.querySelector(".rm-watch-slider-controls");
-  const previous=root.querySelector(".rm-watch-prev");
-  const next=root.querySelector(".rm-watch-next");
-  if(!track||!controls) return;
-  let active=0,timer=null,paused=false,slides=[];
-  const copy=[
-    ["TIMELESS STYLE • EVERYDAY ELEGANCE","STYLE THAT<br><em>MAKES TIME.</em>","Discover your next favourite watch. Thoughtful style, great value and convenient shopping.","SHOP WATCHES"],
-    ["FIND YOUR EVERYDAY FAVOURITE","A BETTER LOOK<br><em>FOR EVERY DAY.</em>","Explore carefully selected products and enjoy a simple, convenient shopping experience.","EXPLORE COLLECTION"],
-    ["SHOP WITH CONFIDENCE","GOOD CHOICES.<br><em>GREAT VALUE.</em>","Browse our collection and order online. Our team will contact you to confirm your order.","SHOP NOW"],
-    ["THE RM ONLINE SHOP COLLECTION","YOUR STYLE.<br><em>YOUR MOMENT.</em>","Discover watches and more, selected for everyday style and value.","VIEW PRODUCTS"]
-  ];
-  function makeSlideData(){
-    const watchProducts=(Array.isArray(products)?products:[]).filter(p=>String(p.cat||"").toLowerCase()==="watches");
-    const photos=[];
-    watchProducts.forEach(p=>{
-      (Array.isArray(p.images)?p.images:[]).forEach(url=>{
-        if(typeof url==="string"&&/^https?:\/\//i.test(url)&&!photos.some(x=>x.url===url)) photos.push({url,name:p.name||"Watch"});
-      });
-    });
-    if(!photos.length){
-      watchProducts.forEach(p=>{
-        const match=String(p.icon||"").match(/<img[^>]+src=["']([^"']+)["']/i);
-        if(match&&/^https?:\/\//i.test(match[1])&&!photos.some(x=>x.url===match[1])) photos.push({url:match[1],name:p.name||"Watch"});
-      });
-    }
-    if(!photos.length) photos.push({url:"assets/rm-watch-cover.webp",name:"Featured watches"});
-    while(photos.length<3) photos.push(photos[photos.length%photos.length]);
-    return photos.slice(0,4);
-  }
-  function escapeAttr(value){return String(value||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
-  function show(index){
-    if(!slides.length)return;
-    active=(index+slides.length)%slides.length;
-    track.style.transform="translateX(-"+(active*100)+"%)";
-    slides.forEach((slide,i)=>slide.classList.toggle("is-active",i===active));
-    Array.from(controls.children).forEach((dot,i)=>dot.setAttribute("aria-current",i===active?"true":"false"));
-  }
-  function stop(){if(timer){clearInterval(timer);timer=null;}}
-  function start(){stop();if(!paused&&slides.length>1)timer=setInterval(()=>show(active+1),5600);}
-  function restart(){stop();start();}
-  function render(){
-    const photos=makeSlideData();
-    const changed=photos.map(x=>x.url).join("|")!==slides.map(x=>x.photo.url).join("|");
-    if(!changed)return;
-    slides=photos.map((photo,index)=>{
-      const text=copy[index%copy.length];
-      return {photo,index,text};
-    });
-    track.innerHTML=slides.map(({photo,index,text})=>`
-      <article class="rm-watch-marquee-item ${index===0?"is-active":""}" data-photo="${escapeAttr(photo.url)}">
-        <img src="${escapeAttr(photo.url)}" alt="${escapeAttr(photo.name)}" ${index===0?'fetchpriority="high"':'loading="lazy"'}>
-        <div class="rm-watch-marquee-copy">
-          <span class="rm-watch-eyebrow">${text[0]}</span>
-          <h2>${text[1]}</h2>
-          <p>${text[2]}</p>
-          <a href="#products">${text[3]} <span aria-hidden="true">↗</span></a>
-        </div>
-      </article>`).join("");
+  if(!track) return;
+
+  const image="assets/rm-watch-cover.webp";
+  track.innerHTML=`
+    <article class="rm-watch-marquee-item is-active">
+      <img src="${image}" alt="Three featured watches displayed together">
+      <div class="rm-watch-marquee-copy">
+        <span class="rm-watch-eyebrow">TIMELESS STYLE • EVERYDAY ELEGANCE</span>
+        <h2>STYLE THAT<br><em>MAKES TIME.</em></h2>
+        <p>Discover your next favourite watch. Thoughtful style, great value and convenient shopping.</p>
+        <a href="#products">SHOP WATCHES <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>`;
+  if(controls){
     controls.innerHTML="";
-    slides.forEach((slide,index)=>{
-      const dot=document.createElement("button");
-      dot.type="button";dot.className="rm-watch-slider-dot";
-      dot.setAttribute("aria-label","Show banner "+(index+1));
-      dot.addEventListener("click",()=>{show(index);restart();});
-      controls.appendChild(dot);
-    });
-    controls.classList.toggle("is-visible",slides.length>1);
-    root.classList.toggle("has-multiple-slides",slides.length>1);
-    show(0);start();
+    controls.classList.remove("is-visible");
   }
-  window.rmRenderHeroSlides=render;
-  previous?.addEventListener("click",()=>{show(active-1);restart();});
-  next?.addEventListener("click",()=>{show(active+1);restart();});
-  root.addEventListener("mouseenter",()=>{paused=true;stop();});
-  root.addEventListener("mouseleave",()=>{paused=false;start();});
-  root.addEventListener("focusin",()=>{paused=true;stop();});
-  root.addEventListener("focusout",()=>{paused=false;start();});
-  render();
+  root.classList.remove("has-multiple-slides");
+  root.querySelectorAll(".rm-watch-arrow").forEach(button=>button.hidden=true);
+  window.rmRenderHeroSlides=function(){};
 })();
-
-
 /* =========================================================
    CUSTOMER REVIEWS — only admin-approved reviews are public
 ========================================================= */
