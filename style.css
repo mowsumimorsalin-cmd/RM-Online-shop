@@ -1801,3 +1801,61 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 #rmWatchMarquee .rm-watch-marquee-item{display:block!important;width:100%!important;min-width:100%!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;background:transparent!important;}
 #rmWatchMarquee .rm-watch-marquee-item>img{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;min-width:0!important;object-fit:contain!important;object-position:center!important;flex:none!important;opacity:1!important;visibility:visible!important;}
 #rmWatchMarquee .rm-watch-marquee-copy,#rmWatchMarquee .rm-watch-arrow,#rmWatchMarquee .rm-watch-slider-controls{display:none!important;}
+
+
+/* RM banner size correction: keep the complete uploaded artwork compact and centered. */
+#rmWatchMarquee{
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  padding:0!important;
+  margin:14px auto 24px!important;
+  background:transparent!important;
+  border:0!important;
+  overflow:hidden!important;
+}
+#rmWatchMarquee .rm-watch-marquee-viewport,
+#rmWatchMarquee .rm-watch-marquee-track{
+  display:block!important;
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  overflow:hidden!important;
+  animation:none!important;
+  transform:none!important;
+}
+#rmWatchMarquee .rm-watch-marquee-item,
+#rmWatchMarquee .rm-watch-marquee-item.is-active{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:auto!important;
+  padding:0!important;
+  margin:0 auto!important;
+  background:transparent!important;
+  animation:none!important;
+  transform:none!important;
+}
+#rmWatchMarquee .rm-watch-marquee-item>img{
+  display:block!important;
+  width:100%!important;
+  max-width:960px!important;
+  height:auto!important;
+  max-height:none!important;
+  min-width:0!important;
+  margin:0 auto!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+#rmWatchMarquee .rm-watch-marquee-copy,
+#rmWatchMarquee .rm-watch-arrow,
+#rmWatchMarquee .rm-watch-slider-controls{
+  display:none!important;
+}
+@media(max-width:700px){
+  #rmWatchMarquee{margin:8px auto 16px!important}
+  #rmWatchMarquee .rm-watch-marquee-item>img{max-width:100%!important}
+}
