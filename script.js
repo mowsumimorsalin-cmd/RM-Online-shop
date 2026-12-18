@@ -2990,7 +2990,7 @@ loadProductsFromSupabase();
   let slides=[],active=0,timer=null;
   const escapeHtml=value=>String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   function render(){
-    if(!slides.length)slides=[{url:legacy,name:"Default banner"}];
+    if(!slides.length)slides=[{url:fallback,name:"Default banner"}];
     track.innerHTML=slides.map((slide,index)=>'<article class="rm-watch-marquee-item'+(index===0?' is-active':'')+'" aria-hidden="'+(index!==0)+'"><img src="'+escapeHtml(slide.url)+'" alt="RM Online Shop featured banner" loading="'+(index===0?'eager':'lazy')+'"><div class="rm-watch-marquee-copy"><span class="rm-watch-eyebrow">TIMELESS STYLE • EVERYDAY ELEGANCE</span><h2>STYLE THAT<br><em>MAKES TIME.</em></h2><p>Discover your next favourite watch. Thoughtful style, great value and convenient shopping.</p><a href="#products">SHOP WATCHES <span aria-hidden="true">↗</span></a></div></article>').join("");
     track.querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>{if(!img.dataset.fallback){img.dataset.fallback="1";img.src=fallback;}},{once:true}));
     if(controls){controls.innerHTML="";controls.classList.remove("is-visible");}
@@ -3030,6 +3030,8 @@ loadProductsFromSupabase();
     render();
   }
   window.rmRenderHeroSlides=load;
+  /* Load banners independently of product loading; product errors must not hide the homepage banner. */
+  load();
 })();
 /* =========================================================
    CUSTOMER REVIEWS — only admin-approved reviews are public
