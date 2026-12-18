@@ -3009,17 +3009,26 @@ loadProductsFromSupabase();
   }
   async function load(){
     try{
-      if(typeof supabaseClient!=="undefined"){
-        const {data,error}=await supabaseClient.storage.from(BUCKET).list(FOLDER,{limit:100,sortBy:{column:"created_at",order:"asc"}});
-        if(error)throw error;
-        const files=(data||[]).filter(item=>item.name&&!item.name.startsWith(".")&&/\.(jpe?g|png|webp)$/i.test(item.name));
-        slides=files.map(item=>({name:item.name,url:supabaseClient.storage.from(BUCKET).getPublicUrl(FOLDER+"/"+item.name).data.publicUrl+"?v="+encodeURIComponent(item.updated_at||item.created_at||Date.now())}));
-      }
-    }catch(error){console.warn("Could not load custom homepage banners:",error);}
+      if(typeof supabaseClient==="undefined")throw new Error("Supabase client is not ready");
+      const bucket=supabaseClient.storage.from(BUCKET);
+      const {data,error}=await bucket.list(FOLDER,{limit:100,sortBy:{column:"created_at",order:"asc"}});
+      if(error)throw error;
+      const files=(data||[]).filter(item=>item.name&&!item.name.startsWith(".")&&/\.(jpe?g|png|webp)$/i.test(item.name));
+      const resolved=await Promise.all(files.map(async item=>{
+        const path=FOLDER+"/"+item.name;
+        const signed=await bucket.createSignedUrl(path,60*60*24*7);
+        const url=signed&&signed.data&&signed.data.signedUrl
+          ? signed.data.signedUrl
+          : bucket.getPublicUrl(path).data.publicUrl;
+        return {name:item.name,url:url+(url.includes("?")?"&":"?")+"v="+encodeURIComponent(item.updated_at||item.created_at||Date.now())};
+      }));
+      slides=resolved;
+    }catch(error){
+      console.warn("Could not load custom homepage banners:",error);
+      slides=[];
+    }
     render();
   }
-  render();
-  load();
   window.rmRenderHeroSlides=load;
 })();
 /* =========================================================
