@@ -1971,3 +1971,40 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   margin:0!important;
   object-fit:contain!important;
 }
+
+/* Seamless artwork integration: feather all four image edges into the cover background. */
+#rmWatchMarquee,
+#rmWatchMarquee .rm-watch-marquee-viewport,
+#rmWatchMarquee .rm-watch-marquee-track,
+#rmWatchMarquee .rm-watch-marquee-item{
+  background:#061b35!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#rmWatchMarquee .rm-watch-marquee-item>img{
+  width:100%!important;
+  max-width:none!important;
+  height:auto!important;
+  object-fit:contain!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  -webkit-mask-image:
+    linear-gradient(to right,transparent 0%,#000 4%,#000 96%,transparent 100%),
+    linear-gradient(to bottom,transparent 0%,#000 4%,#000 96%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:
+    linear-gradient(to right,transparent 0%,#000 4%,#000 96%,transparent 100%),
+    linear-gradient(to bottom,transparent 0%,#000 4%,#000 96%,transparent 100%);
+  mask-composite:intersect;
+}
+@media(max-width:700px){
+  #rmWatchMarquee .rm-watch-marquee-item>img{
+    -webkit-mask-image:
+      linear-gradient(to right,transparent 0%,#000 3%,#000 97%,transparent 100%),
+      linear-gradient(to bottom,transparent 0%,#000 3%,#000 97%,transparent 100%);
+    mask-image:
+      linear-gradient(to right,transparent 0%,#000 3%,#000 97%,transparent 100%),
+      linear-gradient(to bottom,transparent 0%,#000 3%,#000 97%,transparent 100%);
+  }
+}
