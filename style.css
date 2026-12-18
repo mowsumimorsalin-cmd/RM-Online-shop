@@ -1793,3 +1793,11 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
  #rmWatchMarquee .rm-watch-marquee-copy p{font-size:10px!important;line-height:1.45!important}
  #rmWatchMarquee .rm-watch-marquee-copy a{font-size:9px!important;padding:8px 10px!important}
 }
+
+
+/* RM Omega banner: display the uploaded artwork edge-to-edge without cropping or extra overlay text. */
+#rmWatchMarquee{width:100%!important;min-height:0!important;height:auto!important;padding:0!important;margin:0 auto!important;background:transparent!important;border:0!important;overflow:hidden!important;}
+#rmWatchMarquee .rm-watch-marquee-viewport,#rmWatchMarquee .rm-watch-marquee-track{width:100%!important;min-height:0!important;height:auto!important;overflow:hidden!important;}
+#rmWatchMarquee .rm-watch-marquee-item{display:block!important;width:100%!important;min-width:100%!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;background:transparent!important;}
+#rmWatchMarquee .rm-watch-marquee-item>img{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;min-width:0!important;object-fit:contain!important;object-position:center!important;flex:none!important;opacity:1!important;visibility:visible!important;}
+#rmWatchMarquee .rm-watch-marquee-copy,#rmWatchMarquee .rm-watch-arrow,#rmWatchMarquee .rm-watch-slider-controls{display:none!important;}
