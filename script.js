@@ -2977,35 +2977,50 @@ loadProductsFromSupabase();
 
 
 
-/* RM homepage hero: keep the original three-watch composite and repeat one text slide. */
+/* RM homepage hero: load owner-managed banners and automatically repeat the slider. */
 (function(){
   const root=document.getElementById("rmWatchMarquee");
-  if(!root) return;
+  if(!root)return;
   const track=root.querySelector(".rm-watch-marquee-track");
   const controls=root.querySelector(".rm-watch-slider-controls");
-  if(!track) return;
-
-  const fallbackImage="assets/rm-watch-cover.webp";
-  const image="https://bjcvebffuayrslsgntoq.supabase.co/storage/v1/object/public/product-images/banners/home-hero.webp?v="+Date.now();
-  track.innerHTML=`
-    <article class="rm-watch-marquee-item is-active">
-      <img src="${image}" alt="Three featured watches displayed together">
-      <div class="rm-watch-marquee-copy">
-        <span class="rm-watch-eyebrow">TIMELESS STYLE • EVERYDAY ELEGANCE</span>
-        <h2>STYLE THAT<br><em>MAKES TIME.</em></h2>
-        <p>Discover your next favourite watch. Thoughtful style, great value and convenient shopping.</p>
-        <a href="#products">SHOP WATCHES <span aria-hidden="true">↗</span></a>
-      </div>
-    </article>`;
-  const heroImage=track.querySelector("img");
-  if(heroImage) heroImage.addEventListener("error",()=>{heroImage.src=fallbackImage;},{once:true});
-  if(controls){
-    controls.innerHTML="";
-    controls.classList.remove("is-visible");
+  if(!track)return;
+  const BUCKET="product-images",FOLDER="banners";
+  const fallback="assets/rm-watch-cover.webp";
+  const legacy="https://bjcvebffuayrslsgntoq.supabase.co/storage/v1/object/public/product-images/banners/home-hero.webp";
+  let slides=[],active=0,timer=null;
+  const escapeHtml=value=>String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  function render(){
+    if(!slides.length)slides=[{url:legacy,name:"Default banner"}];
+    track.innerHTML=slides.map((slide,index)=>'<article class="rm-watch-marquee-item'+(index===0?' is-active':'')+'" aria-hidden="'+(index!==0)+'"><img src="'+escapeHtml(slide.url)+'" alt="RM Online Shop featured banner" loading="'+(index===0?'eager':'lazy')+'"><div class="rm-watch-marquee-copy"><span class="rm-watch-eyebrow">TIMELESS STYLE • EVERYDAY ELEGANCE</span><h2>STYLE THAT<br><em>MAKES TIME.</em></h2><p>Discover your next favourite watch. Thoughtful style, great value and convenient shopping.</p><a href="#products">SHOP WATCHES <span aria-hidden="true">↗</span></a></div></article>').join("");
+    track.querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>{if(!img.dataset.fallback){img.dataset.fallback="1";img.src=fallback;}},{once:true}));
+    if(controls){controls.innerHTML="";controls.classList.remove("is-visible");}
+    root.classList.toggle("has-multiple-slides",slides.length>1);
+    if(timer)clearInterval(timer);
+    active=0;
+    if(slides.length){
+      timer=setInterval(()=>{
+        const items=track.querySelectorAll(".rm-watch-marquee-item");
+        if(!items.length)return;
+        items[active].classList.remove("is-active");items[active].setAttribute("aria-hidden","true");
+        active=(active+1)%items.length;
+        items[active].classList.add("is-active");items[active].setAttribute("aria-hidden","false");
+      },5200);
+    }
   }
-  root.classList.remove("has-multiple-slides");
-  root.querySelectorAll(".rm-watch-arrow").forEach(button=>button.hidden=true);
-  window.rmRenderHeroSlides=function(){};
+  async function load(){
+    try{
+      if(typeof supabaseClient!=="undefined"){
+        const {data,error}=await supabaseClient.storage.from(BUCKET).list(FOLDER,{limit:100,sortBy:{column:"created_at",order:"asc"}});
+        if(error)throw error;
+        const files=(data||[]).filter(item=>item.name&&!item.name.startsWith(".")&&/\.(jpe?g|png|webp)$/i.test(item.name));
+        slides=files.map(item=>({name:item.name,url:supabaseClient.storage.from(BUCKET).getPublicUrl(FOLDER+"/"+item.name).data.publicUrl+"?v="+encodeURIComponent(item.updated_at||item.created_at||Date.now())}));
+      }
+    }catch(error){console.warn("Could not load custom homepage banners:",error);}
+    render();
+  }
+  render();
+  load();
+  window.rmRenderHeroSlides=load;
 })();
 /* =========================================================
    CUSTOMER REVIEWS — only admin-approved reviews are public
