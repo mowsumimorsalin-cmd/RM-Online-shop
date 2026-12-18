@@ -1948,3 +1948,26 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 #rmWatchMarquee .rm-watch-marquee-track{
   background:transparent!important;
 }
+
+/* Full-width cover treatment: let the uploaded artwork span the entire banner width. */
+#rmWatchMarquee{
+  width:100%!important;
+  max-width:none!important;
+  background:#061b35!important;
+}
+#rmWatchMarquee .rm-watch-marquee-viewport,
+#rmWatchMarquee .rm-watch-marquee-track,
+#rmWatchMarquee .rm-watch-marquee-item{
+  width:100%!important;
+  max-width:none!important;
+  background:#061b35!important;
+}
+#rmWatchMarquee .rm-watch-marquee-item>img{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:contain!important;
+}
