@@ -1723,3 +1723,37 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 #rmWatchMarquee .rm-watch-marquee-copy a{background:#173f49!important;border-color:#173f49!important;color:#fff!important}
 #rmWatchMarquee .rm-watch-marquee-item>img{image-rendering:auto!important;filter:contrast(1.035) saturate(1.025)!important}
 @media(max-width:700px){#rmWatchMarquee .rm-watch-marquee-item{background:linear-gradient(118deg,#e5eeee 0%,#cbdedd 54%,#b7d1d0 100%)!important}}
+
+
+/* RM owner-managed homepage banner carousel */
+#rmWatchMarquee .rm-watch-marquee-viewport{overflow:hidden!important;width:100%!important}
+#rmWatchMarquee .rm-watch-marquee-track{display:block!important;width:100%!important;transform:none!important;animation:none!important}
+#rmWatchMarquee .rm-watch-marquee-item{
+  display:none!important;position:relative!important;box-sizing:border-box!important;
+  width:100%!important;min-height:330px!important;align-items:center!important;
+  animation:none!important;opacity:0!important;transform:translateX(100%)!important;
+}
+#rmWatchMarquee .rm-watch-marquee-item.is-active{
+  display:flex!important;animation:rmManagedBannerSlide 5.2s ease-in-out infinite!important;
+  opacity:1!important;
+}
+@keyframes rmManagedBannerSlide{
+  0%{opacity:0;transform:translateX(105%)}
+  12%{opacity:1;transform:translateX(0)}
+  78%{opacity:1;transform:translateX(0)}
+  100%{opacity:0;transform:translateX(-105%)}
+}
+#rmWatchMarquee .rm-watch-marquee-item>img{
+  flex:0 1 52%!important;width:52%!important;max-width:52%!important;
+  height:285px!important;object-fit:contain!important;object-position:center!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+}
+#rmWatchMarquee .rm-watch-marquee-copy{flex:1 1 48%!important;min-width:0!important}
+@media(max-width:700px){
+  #rmWatchMarquee .rm-watch-marquee-item{min-height:260px!important;padding:22px 16px!important;gap:12px!important}
+  #rmWatchMarquee .rm-watch-marquee-item>img{flex:0 1 46%!important;width:43vw!important;max-width:46%!important;height:190px!important}
+  #rmWatchMarquee .rm-watch-marquee-copy{flex:0 1 54%!important;width:auto!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #rmWatchMarquee .rm-watch-marquee-item.is-active{animation:none!important;transform:none!important}
+}
