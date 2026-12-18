@@ -2986,7 +2986,7 @@ loadProductsFromSupabase();
   const slides=[
     {url:"assets/Timeless%20Omega%20Seamaster%20Showcase.png",alt:"Premium watch collection at RM Online Shop"}
   ];
-  track.innerHTML=slides.map((slide)=>'<article class="rm-watch-marquee-item is-active" aria-hidden="false"><img src="'+slide.url+'" alt="'+slide.alt+'" loading="eager"></article>').join("");
+  track.innerHTML=slides.map((slide)=>'<article class="rm-watch-marquee-item is-active" aria-hidden="false"><img src="'+slide.url+'" alt="'+slide.alt+'" loading="eager"><div class="rm-banner-message-rail" aria-label="RM Online Shop messages"><span class="rm-banner-message">TIMELESS STYLE. EVERYDAY CONFIDENCE.</span><span class="rm-banner-message">DISCOVER YOUR PERFECT WATCH.</span><span class="rm-banner-message">YOUR TRUSTED SHOPPING DESTINATION.</span></div></article>').join("");
   root.classList.remove("has-multiple-slides");
 })();
 /* =========================================================
