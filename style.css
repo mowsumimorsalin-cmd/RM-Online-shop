@@ -1938,3 +1938,13 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
  100%{transform:translateX(-110%);opacity:0}
 }
 /* User explicitly requested the banner animation; do not disable this banner for reduced-motion preference. */
+
+/* Match the full banner cover background to the deep blue tones at the edges of the uploaded Omega artwork. */
+#rmWatchMarquee{
+  background:linear-gradient(112deg,#06152b 0%,#08294b 34%,#0b3760 52%,#08294b 72%,#06152b 100%)!important;
+  border:0!important;
+}
+#rmWatchMarquee .rm-watch-marquee-viewport,
+#rmWatchMarquee .rm-watch-marquee-track{
+  background:transparent!important;
+}
