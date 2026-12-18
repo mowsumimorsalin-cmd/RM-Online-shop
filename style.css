@@ -1937,6 +1937,4 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
  76%{transform:translateX(-110%);opacity:0}
  100%{transform:translateX(-110%);opacity:0}
 }
-@media(prefers-reduced-motion:reduce){
- #rmWatchMarquee .rm-watch-marquee-item{animation:none!important;transform:none!important;opacity:1!important}
-}
+/* User explicitly requested the banner animation; do not disable this banner for reduced-motion preference. */
