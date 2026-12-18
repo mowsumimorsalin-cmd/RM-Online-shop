@@ -1915,3 +1915,28 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   #rmWatchMarquee .rm-banner-message{animation:none!important;opacity:1!important;transform:none!important}
   #rmWatchMarquee .rm-banner-message:not(:first-child){display:none!important}
 }
+
+
+/* Whole banner slide: image and slogan rail travel together. */
+#rmWatchMarquee{overflow:hidden!important}
+#rmWatchMarquee .rm-watch-marquee-viewport{display:block!important;width:100%!important;overflow:hidden!important}
+#rmWatchMarquee .rm-watch-marquee-track{display:block!important;width:100%!important;animation:none!important;transform:none!important}
+#rmWatchMarquee .rm-watch-marquee-item,
+#rmWatchMarquee .rm-watch-marquee-item.is-active{
+ position:relative!important;display:block!important;width:100%!important;
+ animation:rmWholeBannerTravel 6.5s ease-in-out infinite!important;
+ will-change:transform,opacity;
+}
+#rmWatchMarquee .rm-banner-message-rail{animation:none!important}
+#rmWatchMarquee .rm-banner-message{animation:none!important;opacity:1!important;transform:none!important;position:static!important;display:none!important}
+#rmWatchMarquee .rm-banner-message:first-child{display:flex!important}
+@keyframes rmWholeBannerTravel{
+ 0%{transform:translateX(110%);opacity:0}
+ 14%{transform:translateX(0);opacity:1}
+ 60%{transform:translateX(0);opacity:1}
+ 76%{transform:translateX(-110%);opacity:0}
+ 100%{transform:translateX(-110%);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ #rmWatchMarquee .rm-watch-marquee-item{animation:none!important;transform:none!important;opacity:1!important}
+}
