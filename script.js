@@ -2984,9 +2984,9 @@ loadProductsFromSupabase();
   const track=root.querySelector(".rm-watch-marquee-track");
   if(!track)return;
   const slides=[
-    {url:"assets/rm-watch-cover.webp",alt:"Premium watch collection at RM Online Shop"}
+    {url:"assets/Timeless Omega Seamaster Showcase.png",alt:"Premium watch collection at RM Online Shop"}
   ];
-  track.innerHTML=slides.map((slide,index)=>'<article class="rm-watch-marquee-item is-active" aria-hidden="false"><img src="'+slide.url+'" alt="'+slide.alt+'" loading="eager"><div class="rm-watch-marquee-copy"><span class="rm-watch-eyebrow">RM ONLINE SHOP • FEATURED COLLECTION</span><h2>TIMELESS STYLE.<br><em>EVERYDAY CONFIDENCE.</em></h2><p>Discover a refined look, thoughtful details and attractive value. Find your next favourite timepiece at RM Online Shop.</p><a href="#products">EXPLORE COLLECTION <span aria-hidden="true">↗</span></a></div></article>').join("");
+  track.innerHTML=slides.map((slide)=>'<article class="rm-watch-marquee-item is-active" aria-hidden="false"><img src="'+slide.url+'" alt="'+slide.alt+'" loading="eager"></article>').join("");
   root.classList.remove("has-multiple-slides");
 })();
 /* =========================================================
