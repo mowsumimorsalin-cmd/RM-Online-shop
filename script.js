@@ -2977,61 +2977,17 @@ loadProductsFromSupabase();
 
 
 
-/* RM homepage hero: load owner-managed banners and automatically repeat the slider. */
+/* RM homepage hero: use a repository-hosted banner so it always loads without Supabase/RLS. */
 (function(){
   const root=document.getElementById("rmWatchMarquee");
   if(!root)return;
   const track=root.querySelector(".rm-watch-marquee-track");
-  const controls=root.querySelector(".rm-watch-slider-controls");
   if(!track)return;
-  const BUCKET="product-images",FOLDER="banners";
-  const fallback="assets/rm-watch-cover.webp";
-  const legacy="https://bjcvebffuayrslsgntoq.supabase.co/storage/v1/object/public/product-images/banners/home-hero.webp";
-  let slides=[],active=0,timer=null;
-  const escapeHtml=value=>String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  function render(){
-    if(!slides.length)slides=[{url:fallback,name:"Default banner"}];
-    track.innerHTML=slides.map((slide,index)=>'<article class="rm-watch-marquee-item'+(index===0?' is-active':'')+'" aria-hidden="'+(index!==0)+'"><img src="'+escapeHtml(slide.url)+'" alt="RM Online Shop featured banner" loading="'+(index===0?'eager':'lazy')+'"><div class="rm-watch-marquee-copy"><span class="rm-watch-eyebrow">TIMELESS STYLE • EVERYDAY ELEGANCE</span><h2>STYLE THAT<br><em>MAKES TIME.</em></h2><p>Discover your next favourite watch. Thoughtful style, great value and convenient shopping.</p><a href="#products">SHOP WATCHES <span aria-hidden="true">↗</span></a></div></article>').join("");
-    track.querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>{if(!img.dataset.fallback){img.dataset.fallback="1";img.src=fallback;}},{once:true}));
-    if(controls){controls.innerHTML="";controls.classList.remove("is-visible");}
-    root.classList.toggle("has-multiple-slides",slides.length>1);
-    if(timer)clearInterval(timer);
-    active=0;
-    if(slides.length){
-      timer=setInterval(()=>{
-        const items=track.querySelectorAll(".rm-watch-marquee-item");
-        if(!items.length)return;
-        items[active].classList.remove("is-active");items[active].setAttribute("aria-hidden","true");
-        active=(active+1)%items.length;
-        items[active].classList.add("is-active");items[active].setAttribute("aria-hidden","false");
-      },5200);
-    }
-  }
-  async function load(){
-    try{
-      if(typeof supabaseClient==="undefined")throw new Error("Supabase client is not ready");
-      const bucket=supabaseClient.storage.from(BUCKET);
-      const {data,error}=await bucket.list(FOLDER,{limit:100,sortBy:{column:"created_at",order:"asc"}});
-      if(error)throw error;
-      const files=(data||[]).filter(item=>item.name&&!item.name.startsWith(".")&&/\.(jpe?g|png|webp)$/i.test(item.name));
-      const resolved=await Promise.all(files.map(async item=>{
-        const path=FOLDER+"/"+item.name;
-        const signed=await bucket.createSignedUrl(path,60*60*24*7);
-        const url=signed&&signed.data&&signed.data.signedUrl
-          ? signed.data.signedUrl
-          : bucket.getPublicUrl(path).data.publicUrl;
-        return {name:item.name,url:url+(url.includes("?")?"&":"?")+"v="+encodeURIComponent(item.updated_at||item.created_at||Date.now())};
-      }));
-      slides=resolved;
-    }catch(error){
-      console.warn("Could not load custom homepage banners:",error);
-      slides=[];
-    }
-    render();
-  }
-  window.rmRenderHeroSlides=load;
-  /* Load banners independently of product loading; product errors must not hide the homepage banner. */
-  load();
+  const slides=[
+    {url:"assets/rm-watch-cover.webp",alt:"Premium watch collection at RM Online Shop"}
+  ];
+  track.innerHTML=slides.map((slide,index)=>'<article class="rm-watch-marquee-item is-active" aria-hidden="false"><img src="'+slide.url+'" alt="'+slide.alt+'" loading="eager"><div class="rm-watch-marquee-copy"><span class="rm-watch-eyebrow">RM ONLINE SHOP • FEATURED COLLECTION</span><h2>TIMELESS STYLE.<br><em>EVERYDAY CONFIDENCE.</em></h2><p>Discover a refined look, thoughtful details and attractive value. Find your next favourite timepiece at RM Online Shop.</p><a href="#products">EXPLORE COLLECTION <span aria-hidden="true">↗</span></a></div></article>').join("");
+  root.classList.remove("has-multiple-slides");
 })();
 /* =========================================================
    CUSTOMER REVIEWS — only admin-approved reviews are public
