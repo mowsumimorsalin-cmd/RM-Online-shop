@@ -4892,7 +4892,8 @@ checkSession();
     }
     async function loadBanners(){
       list.innerHTML='<p style="color:#667;font-size:13px">Banner লোড হচ্ছে...</p>';
-      const {data,error}=await storage().list(FOLDER,{limit:100,sortBy:{column:"created_at",order:"asc"}});
+      const bucket=storage();
+      const {data,error}=await bucket.list(FOLDER,{limit:100,sortBy:{column:"created_at",order:"asc"}});
       if(error){
         list.innerHTML='<p style="color:#a12c2c;font-size:13px">Banner তালিকা দেখা যাচ্ছে না: '+escapeHtml(explain(error))+'</p>';
         return;
@@ -4902,11 +4903,14 @@ checkSession();
         list.innerHTML='<p style="color:#667;font-size:13px">এখনো কোনো Custom Banner যোগ করা হয়নি। উপরে ছবি নির্বাচন করে Add Banner চাপো।</p>';
         return;
       }
-      list.innerHTML=banners.map(item=>{
+      const cards=await Promise.all(banners.map(async item=>{
         const path=FOLDER+"/"+item.name;
-        const url=storage().getPublicUrl(path).data.publicUrl+"?v="+encodeURIComponent(item.updated_at||item.created_at||Date.now());
-        return '<article style="border:1px solid #dce4e7;border-radius:10px;padding:9px;min-width:0"><img src="'+escapeHtml(url)+'" alt="Homepage banner" style="width:100%;height:125px;object-fit:contain;background:#eef3f2;border-radius:7px"><div style="font-size:12px;color:#53636a;overflow-wrap:anywhere;margin:8px 0">'+escapeHtml(item.name)+'</div><button type="button" data-rm-banner="'+escapeHtml(item.name)+'" style="background:#fff;color:#a12c2c;border:1px solid #d7b4b4;border-radius:7px;padding:8px 12px;font-weight:600;cursor:pointer;width:100%">Remove this Banner</button></article>';
-      }).join("");
+        const signed=await bucket.createSignedUrl(path,60*60*24*7);
+        const url=(signed&&signed.data&&signed.data.signedUrl)||bucket.getPublicUrl(path).data.publicUrl;
+        const version=encodeURIComponent(item.updated_at||item.created_at||Date.now());
+        return '<article style="border:1px solid #dce4e7;border-radius:10px;padding:9px;min-width:0"><img src="'+escapeHtml(url+(url.includes("?")?"&":"?")+"v="+version)+'" alt="Homepage banner" style="width:100%;height:125px;object-fit:contain;background:#eef3f2;border-radius:7px"><div style="font-size:12px;color:#53636a;overflow-wrap:anywhere;margin:8px 0">'+escapeHtml(item.name)+'</div><button type="button" data-rm-banner="'+escapeHtml(item.name)+'" style="background:#fff;color:#a12c2c;border:1px solid #d7b4b4;border-radius:7px;padding:8px 12px;font-weight:600;cursor:pointer;width:100%">Remove this Banner</button></article>';
+      }));
+      list.innerHTML=cards.join("");
     }
     fileInput.addEventListener("change",()=>{
       const file=fileInput.files&&fileInput.files[0];if(!file)return;
