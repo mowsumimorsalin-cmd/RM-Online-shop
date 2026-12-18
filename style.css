@@ -1891,9 +1891,10 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   line-height:1.3!important;
   white-space:nowrap!important;
   text-align:center!important;
-  opacity:0!important;
-  transform:translateX(110%)!important;
+  opacity:0;
+  transform:translateX(110%);
   animation:rmBannerMessageTravel 11.4s ease-in-out infinite!important;
+  animation-fill-mode:both!important;
   will-change:transform,opacity;
 }
 #rmWatchMarquee .rm-banner-message:nth-child(1){animation-delay:0s!important}
