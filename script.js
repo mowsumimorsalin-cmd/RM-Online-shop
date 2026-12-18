@@ -2984,7 +2984,7 @@ loadProductsFromSupabase();
   const track=root.querySelector(".rm-watch-marquee-track");
   if(!track)return;
   const slides=[
-    {url:"assets/Timeless Omega Seamaster Showcase.png",alt:"Premium watch collection at RM Online Shop"}
+    {url:"https://raw.githubusercontent.com/mowsumimorsalin-cmd/RM-Online-shop/main/assets/Timeless%20Omega%20Seamaster%20Showcase.png",alt:"Premium watch collection at RM Online Shop"}
   ];
   track.innerHTML=slides.map((slide)=>'<article class="rm-watch-marquee-item is-active" aria-hidden="false"><img src="'+slide.url+'" alt="'+slide.alt+'" loading="eager"></article>').join("");
   root.classList.remove("has-multiple-slides");
