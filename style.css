@@ -1757,3 +1757,18 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 @media(prefers-reduced-motion:reduce){
   #rmWatchMarquee .rm-watch-marquee-item.is-active{animation:none!important;transform:none!important}
 }
+
+
+/* RM banner image fit: preserve the full uploaded artwork without cropping */
+#rmWatchMarquee .rm-watch-marquee-item>img{
+  object-fit:contain!important;
+  object-position:center!important;
+  max-height:320px!important;
+  min-width:0!important;
+}
+@media(max-width:700px){
+  #rmWatchMarquee .rm-watch-marquee-item>img{
+    object-fit:contain!important;
+    max-height:210px!important;
+  }
+}
