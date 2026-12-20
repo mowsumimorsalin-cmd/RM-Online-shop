@@ -2977,17 +2977,39 @@ loadProductsFromSupabase();
 
 
 
-/* RM homepage hero: use a repository-hosted banner so it always loads without Supabase/RLS. */
+/* RM homepage hero: one static artwork with a real JS-driven slogan slider. */
 (function(){
   const root=document.getElementById("rmWatchMarquee");
   if(!root)return;
   const track=root.querySelector(".rm-watch-marquee-track");
   if(!track)return;
-  const slides=[
-    {url:"assets/Timeless%20Omega%20Seamaster%20Showcase.png",alt:"Premium watch collection at RM Online Shop"}
+  const slogans=[
+    "TIMELESS STYLE. EVERYDAY CONFIDENCE.",
+    "DISCOVER YOUR PERFECT WATCH.",
+    "YOUR TRUSTED SHOPPING DESTINATION."
   ];
-  track.innerHTML=slides.map((slide)=>'<article class="rm-watch-marquee-item is-active" aria-hidden="false"><img src="'+slide.url+'" alt="'+slide.alt+'" loading="eager"><div class="rm-banner-message-rail" aria-label="RM Online Shop messages"><span class="rm-banner-message">TIMELESS STYLE. EVERYDAY CONFIDENCE.</span><span class="rm-banner-message">DISCOVER YOUR PERFECT WATCH.</span><span class="rm-banner-message">YOUR TRUSTED SHOPPING DESTINATION.</span></div></article>').join("");
+  track.innerHTML='<article class="rm-watch-marquee-item is-active" aria-hidden="false"><img src="assets/Timeless%20Omega%20Seamaster%20Showcase.png" alt="Premium watch collection at RM Online Shop" loading="eager"><div class="rm-banner-message-rail" aria-label="RM Online Shop messages"><span class="rm-banner-js-message"></span></div></article>';
   root.classList.remove("has-multiple-slides");
+  const rail=root.querySelector(".rm-banner-message-rail");
+  const message=root.querySelector(".rm-banner-js-message");
+  if(!rail||!message)return;
+  let current=0;
+  let activeAnimation=null;
+  function playSlogan(){
+    message.textContent=slogans[current];
+    if(activeAnimation)activeAnimation.cancel();
+    activeAnimation=message.animate([
+      {transform:"translateX(110%)",opacity:0,offset:0},
+      {transform:"translateX(0)",opacity:1,offset:.14},
+      {transform:"translateX(0)",opacity:1,offset:.72},
+      {transform:"translateX(-110%)",opacity:0,offset:1}
+    ],{duration:3600,easing:"ease-in-out",fill:"forwards"});
+    activeAnimation.onfinish=function(){
+      current=(current+1)%slogans.length;
+      playSlogan();
+    };
+  }
+  playSlogan();
 })();
 /* =========================================================
    CUSTOMER REVIEWS — only admin-approved reviews are public
