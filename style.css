@@ -2097,8 +2097,8 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   letter-spacing:clamp(.7px,.2vw,2px)!important;
   text-align:center!important;
   white-space:nowrap!important;
-  opacity:0!important;
-  transform:translateX(105%)!important;
+  opacity:0;
+  transform:translateX(105%);
   animation:rmSloganSlide 10.8s linear infinite!important;
   will-change:transform,opacity;
 }
