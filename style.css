@@ -2150,3 +2150,47 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
     height:clamp(180px,48vw,270px)!important;
   }
 }
+
+
+/* Final banner fix: slogans are animated by the Web Animations API, not CSS keyframes. */
+#rmWatchMarquee .rm-banner-message-rail{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  height:54px!important;
+  margin:0!important;
+  overflow:hidden!important;
+  background:linear-gradient(105deg,#061b35 0%,#123b5b 50%,#061b35 100%)!important;
+  border-top:1px solid rgba(229,196,126,.7)!important;
+  border-bottom:1px solid rgba(229,196,126,.7)!important;
+}
+#rmWatchMarquee .rm-banner-message-rail > .rm-banner-js-message{
+  position:absolute!important;
+  inset:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:100%!important;
+  padding:0 12px!important;
+  box-sizing:border-box!important;
+  color:#f6d99f!important;
+  font-size:clamp(12px,1.6vw,19px)!important;
+  font-weight:800!important;
+  letter-spacing:clamp(.7px,.2vw,2px)!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  will-change:transform,opacity;
+}
+#rmWatchMarquee .rm-watch-marquee-item>img{
+  width:100%!important;
+  height:clamp(220px,36vw,470px)!important;
+  object-fit:cover!important;
+  object-position:center 50%!important;
+}
+@media(max-width:700px){
+  #rmWatchMarquee .rm-banner-message-rail{height:44px!important}
+  #rmWatchMarquee .rm-banner-message-rail > .rm-banner-js-message{font-size:10px!important;letter-spacing:.5px!important;padding:0 6px!important}
+  #rmWatchMarquee .rm-watch-marquee-item>img{height:clamp(180px,48vw,270px)!important}
+}
