@@ -2990,8 +2990,16 @@ loadProductsFromSupabase();
   ];
   track.innerHTML='<article class="rm-watch-marquee-item is-active" aria-hidden="false"><div class="rm-banner-artwork"><img src="assets/Timeless%20Omega%20Seamaster%20Showcase.png" alt="Omega Seamaster watch collection with Order Now offer" loading="eager"><a class="rm-banner-order-hotspot" href="#products" aria-label="Order now and browse watches"></a></div><div class="rm-banner-message-rail" aria-label="RM Online Shop messages"><span class="rm-banner-js-message"></span></div></article>';
   root.classList.remove("has-multiple-slides");
+  const artwork=root.querySelector(".rm-banner-artwork");
   const message=root.querySelector(".rm-banner-js-message");
-  if(!message)return;
+  if(!artwork||!message)return;
+  /* Slide the complete banner artwork in, hold, then out; the click area travels with it. */
+  artwork.animate([
+    {transform:"translateX(105%)",opacity:0,offset:0},
+    {transform:"translateX(0)",opacity:1,offset:.2},
+    {transform:"translateX(0)",opacity:1,offset:.7},
+    {transform:"translateX(-105%)",opacity:0,offset:1}
+  ],{duration:6500,iterations:Infinity,easing:"ease-in-out"});
   let current=0;
   let activeAnimation=null;
   function playSlogan(){
