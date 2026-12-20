@@ -2008,3 +2008,12 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
       linear-gradient(to bottom,transparent 0%,#000 3%,#000 97%,transparent 100%);
   }
 }
+
+
+/* Slightly reduce banner height while preserving its full viewport width and all artwork. */
+#rmWatchMarquee .rm-watch-marquee-item>img{
+  width:100%!important;
+  height:52vw!important;
+  max-height:none!important;
+  object-fit:fill!important;
+}
