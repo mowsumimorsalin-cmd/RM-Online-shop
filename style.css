@@ -2245,3 +2245,24 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   #rmWatchMarquee .rm-banner-message-rail{height:42px!important}
   #rmWatchMarquee .rm-banner-message-rail>.rm-banner-js-message{font-size:10px!important;letter-spacing:.5px!important;padding:0 6px!important}
 }
+
+/* Whole hero artwork slides as one piece; keep the original printed Order Now clickable. */
+#rmWatchMarquee{overflow:hidden!important}
+#rmWatchMarquee .rm-watch-marquee-viewport{width:100%!important;overflow:hidden!important}
+#rmWatchMarquee .rm-watch-marquee-track{width:100%!important;overflow:hidden!important}
+#rmWatchMarquee .rm-banner-artwork{will-change:transform,opacity!important}
+#rmWatchMarquee .rm-banner-order-hotspot{
+  left:5.5%!important;top:82%!important;width:26%!important;height:14%!important;overflow:visible!important;
+}
+#rmWatchMarquee .rm-banner-order-hotspot::after{
+  content:""!important;position:absolute!important;inset:-4px!important;border:2px solid rgba(255,225,145,.95)!important;
+  border-radius:45px!important;pointer-events:none!important;
+  animation:rmPrintedOrderPulse 1.15s ease-in-out infinite!important;
+}
+@keyframes rmPrintedOrderPulse{
+  0%,100%{opacity:.35;transform:scale(.98);box-shadow:0 0 0 0 rgba(255,215,120,0)}
+  50%{opacity:1;transform:scale(1.04);box-shadow:0 0 0 7px rgba(255,215,120,.24)}
+}
+@media(max-width:700px){
+  #rmWatchMarquee .rm-banner-order-hotspot{left:5%!important;top:82%!important;width:28%!important;height:14%!important}
+}
