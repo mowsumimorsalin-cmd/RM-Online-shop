@@ -2281,3 +2281,41 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
     left:5%!important;top:88%!important;width:27%!important;height:11%!important;
   }
 }
+
+/* Final visible Order Now button: overlay the printed CTA in its actual lower-left position. */
+#rmWatchMarquee .rm-banner-artwork{position:relative!important}
+#rmWatchMarquee .rm-banner-order-hotspot{
+  position:absolute!important;left:5.6%!important;top:87.5%!important;
+  width:25%!important;height:11%!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+  padding:0 10px!important;z-index:20!important;overflow:visible!important;
+  border:2px solid #ffe7b1!important;border-radius:999px!important;
+  background:linear-gradient(180deg,#ff3048 0%,#d60025 58%,#a9001d 100%)!important;
+  color:#fff!important;text-decoration:none!important;text-align:center!important;
+  font-size:clamp(12px,1.65vw,22px)!important;font-weight:900!important;
+  letter-spacing:clamp(.5px,.12vw,1.6px)!important;line-height:1!important;
+  text-shadow:0 1px 2px #680014!important;
+  box-shadow:0 5px 0 #790018,0 8px 18px rgba(0,0,0,.35)!important;
+  transform-origin:center!important;
+  animation:rmVisibleOrderNowBounce 1.05s ease-in-out infinite!important;
+}
+#rmWatchMarquee .rm-banner-order-hotspot span{
+  display:inline-block!important;font-size:1.6em!important;line-height:.7!important;
+  animation:rmVisibleOrderArrow .7s ease-in-out infinite alternate!important;
+}
+#rmWatchMarquee .rm-banner-order-hotspot:hover{filter:brightness(1.12)!important}
+@keyframes rmVisibleOrderNowBounce{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-7px) scale(1.035)}
+}
+@keyframes rmVisibleOrderArrow{
+  from{transform:translateX(0)}
+  to{transform:translateX(4px)}
+}
+@media(max-width:700px){
+  #rmWatchMarquee .rm-banner-order-hotspot{
+    left:5.4%!important;top:87.5%!important;width:27%!important;height:11%!important;
+    gap:4px!important;padding:0 5px!important;font-size:10px!important;
+    border-width:1px!important;box-shadow:0 3px 0 #790018,0 5px 10px rgba(0,0,0,.3)!important;
+  }
+}
