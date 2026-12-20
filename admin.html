@@ -1079,18 +1079,23 @@ document.querySelectorAll(".toggle-password-visibility").forEach(function(button
 forgotPasswordBtn.addEventListener("click", async function(){
   forgotPasswordBtn.disabled=true;
   forgotPasswordBtn.textContent="Sending recovery email...";
-  const {error}=await supabaseClient.auth.resetPasswordForEmail(ADMIN_EMAIL,{
-    redirectTo:"https://mowsumimorsalin-cmd.github.io/RM-Online-shop/admin.html"
-  });
-  forgotPasswordBtn.disabled=false;
-  forgotPasswordBtn.textContent="Forgot Password?";
-  if(error){
-    showLoginMessage("Recovery email could not be sent. Please try again later or check the Supabase email configuration.");
-    return;
+  try{
+    const {error}=await supabaseClient.auth.resetPasswordForEmail(ADMIN_EMAIL,{
+      redirectTo:"https://mowsumimorsalin-cmd.github.io/RM-Online-shop/admin.html"
+    });
+    if(error){
+      showLoginMessage("Recovery email error: "+error.message+" (code: "+(error.code||"none")+", status: "+(error.status||"unknown")+")");
+      return;
+    }
+    loginMessage.className="message success";
+    loginMessage.textContent="Recovery email request accepted. Check Inbox and Spam.";
+    loginMessage.style.display="block";
+  }catch(err){
+    showLoginMessage("Recovery email request failed: "+(err.message||String(err)));
+  }finally{
+    forgotPasswordBtn.disabled=false;
+    forgotPasswordBtn.textContent="Forgot Password?";
   }
-  loginMessage.className="message success";
-  loginMessage.textContent="If the admin recovery email is configured correctly, a password reset link will be sent to the registered admin email. Check Inbox and Spam.";
-  loginMessage.style.display="block";
 });
 
 saveNewAdminPassword.addEventListener("click",async function(){
