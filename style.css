@@ -2319,3 +2319,29 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
     border-width:1px!important;box-shadow:0 3px 0 #790018,0 5px 10px rgba(0,0,0,.3)!important;
   }
 }
+
+/* Exact Order Now placement measured from the user's screenshot. */
+#rmWatchMarquee .rm-banner-artwork{position:relative!important}
+#rmWatchMarquee .rm-banner-order-hotspot{
+  position:absolute!important;left:12.2%!important;top:29.8%!important;
+  width:54.5%!important;height:21%!important;display:block!important;
+  box-sizing:border-box!important;z-index:30!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:999px!important;background:transparent!important;
+  color:transparent!important;font-size:0!important;line-height:0!important;
+  text-decoration:none!important;box-shadow:none!important;
+  animation:rmOrderAreaPulse 1.05s ease-in-out infinite!important;
+}
+#rmWatchMarquee .rm-banner-order-hotspot::after{
+  content:""!important;position:absolute!important;inset:-3px!important;
+  border:2px solid rgba(255,222,145,.95)!important;border-radius:999px!important;
+  box-shadow:0 0 12px rgba(255,210,100,.7),inset 0 0 7px rgba(255,255,255,.18)!important;
+  pointer-events:none!important;animation:rmOrderRingPulse 1.05s ease-in-out infinite!important;
+}
+@keyframes rmOrderAreaPulse{
+  0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(255,210,100,0))}
+  50%{transform:scale(1.035);filter:drop-shadow(0 0 9px rgba(255,210,100,.8))}
+}
+@keyframes rmOrderRingPulse{
+  0%,100%{opacity:.45;transform:scale(.985)}
+  50%{opacity:1;transform:scale(1.025)}
+}
