@@ -2140,14 +2140,20 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 }
 /* Shorter banner height; retain full width and crop only excess top/bottom. */
 #rmWatchMarquee .rm-watch-marquee-item>img{
+  display:block!important;
   width:100%!important;
-  height:clamp(220px,36vw,470px)!important;
-  object-fit:cover!important;
-  object-position:center 50%!important;
+  max-width:none!important;
+  height:auto!important;
+  max-height:none!important;
+  min-height:0!important;
+  object-fit:contain!important;
+  object-position:center!important;
 }
 @media(max-width:700px){
   #rmWatchMarquee .rm-watch-marquee-item>img{
-    height:clamp(180px,48vw,270px)!important;
+    width:100%!important;
+    height:auto!important;
+    object-fit:contain!important;
   }
 }
 
