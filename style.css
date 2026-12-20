@@ -2373,7 +2373,7 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 #rmWatchMarquee .rm-banner-artwork{position:relative!important}
 #rmWatchMarquee .rm-banner-order-hotspot{
   position:absolute!important;
-  left:5.5%!important;top:70%!important;width:25%!important;height:10%!important;
+  left:5%!important;top:69.25%!important;width:26.5%!important;height:11.5%!important;
   z-index:80!important;box-sizing:border-box!important;
   display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
   padding:0 12px!important;margin:0!important;overflow:visible!important;
@@ -2403,7 +2403,7 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 }
 @media(max-width:700px){
   #rmWatchMarquee .rm-banner-order-hotspot{
-    left:5.5%!important;top:70%!important;width:25%!important;height:10%!important;
+    left:5%!important;top:69.25%!important;width:26.5%!important;height:11.5%!important;
     gap:3px!important;padding:0 5px!important;font-size:10px!important;
     border-width:1px!important;box-shadow:0 3px 0 #790018,0 5px 9px rgba(0,0,0,.3)!important;
   }
