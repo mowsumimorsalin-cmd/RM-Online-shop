@@ -3018,3 +3018,41 @@ loadProductsFromSupabase();
   }
   playSlogan();
 })();
+
+/* Mobile category menu: open on tap instead of relying on desktop hover. */
+(function () {
+  const menu = document.querySelector(".nav-category-menu");
+  if (!menu) return;
+  const trigger = menu.querySelector(":scope > a");
+  const dropdown = menu.querySelector(".nav-category-dropdown");
+  if (!trigger || !dropdown) return;
+
+  trigger.setAttribute("aria-expanded", "false");
+
+  function closeMenu() {
+    menu.classList.remove("is-open");
+    trigger.setAttribute("aria-expanded", "false");
+  }
+
+  trigger.addEventListener("click", function (event) {
+    if (!window.matchMedia("(max-width: 700px)").matches) return;
+    event.preventDefault();
+    const willOpen = !menu.classList.contains("is-open");
+    menu.classList.toggle("is-open", willOpen);
+    trigger.setAttribute("aria-expanded", String(willOpen));
+  });
+
+  dropdown.addEventListener("click", function (event) {
+    if (event.target.closest(".nav-category-option")) closeMenu();
+  });
+
+  document.addEventListener("click", function (event) {
+    if (window.matchMedia("(max-width: 700px)").matches && !menu.contains(event.target)) {
+      closeMenu();
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closeMenu();
+  });
+})();
