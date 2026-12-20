@@ -1912,8 +1912,8 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   #rmWatchMarquee .rm-banner-message{font-size:11px!important;letter-spacing:.65px!important;padding:0 8px!important}
 }
 @media(prefers-reduced-motion:reduce){
-  #rmWatchMarquee .rm-banner-message{animation:none!important;opacity:1!important;transform:none!important}
-  #rmWatchMarquee .rm-banner-message:not(:first-child){display:none!important}
+  /* The shop owner requested this banner motion; keep slogan animation enabled. */
+  #rmWatchMarquee .rm-banner-message{animation:rmSloganSlide 10.8s linear infinite!important}
 }
 
 
@@ -1928,8 +1928,8 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
  will-change:transform,opacity;
 }
 #rmWatchMarquee .rm-banner-message-rail{animation:none!important}
-#rmWatchMarquee .rm-banner-message{animation:none!important;opacity:1!important;transform:none!important;position:static!important;display:none!important}
-#rmWatchMarquee .rm-banner-message:first-child{display:flex!important}
+/* Do not disable or stack the slogan elements; each one is animated independently. */
+#rmWatchMarquee .rm-banner-message{position:absolute!important;display:flex!important}
 @keyframes rmWholeBannerTravel{
  0%{transform:translateX(110%);opacity:0}
  14%{transform:translateX(0);opacity:1}
@@ -2119,24 +2119,23 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 }
 
 
-/* Banner visibility override: keep all three slogan slides visible and animated. */
-#rmWatchMarquee .rm-banner-message-rail .rm-banner-message,
-#rmWatchMarquee .rm-banner-message-rail .rm-banner-message:not(:first-child){
+/* Final authoritative slogan carousel: right-to-left slide, one slogan at a time. */
+#rmWatchMarquee .rm-banner-message-rail .rm-banner-message{
+  position:absolute!important;
+  inset:0 auto 0 0!important;
   display:flex!important;
-  animation-name:rmSloganSlide!important;
-  animation-duration:10.8s!important;
-  animation-timing-function:linear!important;
-  animation-iteration-count:infinite!important;
+  opacity:0;
+  transform:translateX(110%);
+  animation:rmSloganSlide 10.8s linear infinite!important;
+  animation-fill-mode:both!important;
+  will-change:transform,opacity;
 }
 #rmWatchMarquee .rm-banner-message-rail .rm-banner-message:nth-child(1){animation-delay:0s!important}
 #rmWatchMarquee .rm-banner-message-rail .rm-banner-message:nth-child(2){animation-delay:-3.6s!important}
 #rmWatchMarquee .rm-banner-message-rail .rm-banner-message:nth-child(3){animation-delay:-7.2s!important}
 @media(prefers-reduced-motion:reduce){
-  #rmWatchMarquee .rm-banner-message-rail .rm-banner-message,
-  #rmWatchMarquee .rm-banner-message-rail .rm-banner-message:not(:first-child){
-    animation-name:rmSloganSlide!important;
-    animation-duration:10.8s!important;
-    animation-iteration-count:infinite!important;
+  #rmWatchMarquee .rm-banner-message-rail .rm-banner-message{
+    animation:rmSloganSlide 10.8s linear infinite!important;
   }
 }
 /* Shorter banner height; retain full width and crop only excess top/bottom. */
