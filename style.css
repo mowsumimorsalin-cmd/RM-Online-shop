@@ -2367,3 +2367,44 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
     left:5.5%!important;top:70%!important;width:25%!important;height:10%!important;
   }
 }
+
+
+/* Final aligned CTA overlay: cover the artwork's printed Order Now button completely. */
+#rmWatchMarquee .rm-banner-artwork{position:relative!important}
+#rmWatchMarquee .rm-banner-order-hotspot{
+  position:absolute!important;
+  left:5.5%!important;top:70%!important;width:25%!important;height:10%!important;
+  z-index:80!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  padding:0 12px!important;margin:0!important;overflow:visible!important;
+  border:2px solid #ffe6a8!important;border-radius:999px!important;
+  background:linear-gradient(180deg,#ff3650 0%,#df0028 58%,#a9001d 100%)!important;
+  color:#fff!important;text-decoration:none!important;
+  font-size:clamp(12px,1.55vw,21px)!important;font-weight:900!important;
+  letter-spacing:clamp(.5px,.12vw,1.5px)!important;line-height:1!important;
+  text-shadow:0 1px 2px #650014!important;
+  box-shadow:0 4px 0 #790018,0 7px 16px rgba(0,0,0,.34)!important;
+  animation:rmAlignedOrderBounce 1s ease-in-out infinite!important;
+}
+#rmWatchMarquee .rm-banner-order-label{display:inline-block!important;white-space:nowrap!important}
+#rmWatchMarquee .rm-banner-order-arrow{
+  display:inline-block!important;font-size:1.65em!important;line-height:.65!important;
+  animation:rmAlignedOrderArrow .55s ease-in-out infinite alternate!important;
+}
+#rmWatchMarquee .rm-banner-order-hotspot::after{content:none!important}
+#rmWatchMarquee .rm-banner-order-hotspot:hover{filter:brightness(1.12)!important}
+@keyframes rmAlignedOrderBounce{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-5px) scale(1.025)}
+}
+@keyframes rmAlignedOrderArrow{
+  from{transform:translateX(0)}
+  to{transform:translateX(4px)}
+}
+@media(max-width:700px){
+  #rmWatchMarquee .rm-banner-order-hotspot{
+    left:5.5%!important;top:70%!important;width:25%!important;height:10%!important;
+    gap:3px!important;padding:0 5px!important;font-size:10px!important;
+    border-width:1px!important;box-shadow:0 3px 0 #790018,0 5px 9px rgba(0,0,0,.3)!important;
+  }
+}
