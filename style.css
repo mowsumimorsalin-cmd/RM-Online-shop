@@ -2266,3 +2266,18 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
 @media(max-width:700px){
   #rmWatchMarquee .rm-banner-order-hotspot{left:5%!important;top:82%!important;width:28%!important;height:14%!important}
 }
+
+/* Precise printed Order Now hit-area and matching pulse. */
+#rmWatchMarquee .rm-banner-order-hotspot{
+  left:5.5%!important;top:88%!important;width:25%!important;height:11%!important;
+  border-radius:30px!important;background:transparent!important;z-index:8!important;
+}
+#rmWatchMarquee .rm-banner-order-hotspot::after{
+  inset:-3px!important;border:2px solid rgba(255,225,145,.95)!important;border-radius:32px!important;
+  animation:rmPrintedOrderPulse 1s ease-in-out infinite!important;
+}
+@media(max-width:700px){
+  #rmWatchMarquee .rm-banner-order-hotspot{
+    left:5%!important;top:88%!important;width:27%!important;height:11%!important;
+  }
+}
