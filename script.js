@@ -2988,7 +2988,7 @@ loadProductsFromSupabase();
     "DISCOVER YOUR PERFECT WATCH.",
     "YOUR TRUSTED SHOPPING DESTINATION."
   ];
-  track.innerHTML='<article class="rm-watch-marquee-item is-active" aria-hidden="false"><div class="rm-banner-artwork"><img src="assets/Timeless%20Omega%20Seamaster%20Showcase.png" alt="Omega Seamaster inspired watch collection showcase at RM Online Shop" loading="eager"><a class="rm-banner-order-cta" href="#products" aria-label="Order now and browse watches">ORDER NOW <span aria-hidden="true">→</span></a></div><div class="rm-banner-message-rail" aria-label="RM Online Shop messages"><span class="rm-banner-js-message"></span></div></article>';
+  track.innerHTML='<article class="rm-watch-marquee-item is-active" aria-hidden="false"><div class="rm-banner-artwork"><img src="assets/Timeless%20Omega%20Seamaster%20Showcase.png" alt="Omega Seamaster watch collection with Order Now offer" loading="eager"><a class="rm-banner-order-hotspot" href="#products" aria-label="Order now and browse watches"></a></div><div class="rm-banner-message-rail" aria-label="RM Online Shop messages"><span class="rm-banner-js-message"></span></div></article>';
   root.classList.remove("has-multiple-slides");
   const message=root.querySelector(".rm-banner-js-message");
   if(!message)return;
