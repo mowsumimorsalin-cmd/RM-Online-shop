@@ -1236,7 +1236,7 @@ loginBtn.addEventListener(
       "none";
 
 
-    await showDashboard();
+    await showDashboard(data.user);
 
   }
 );
@@ -1246,7 +1246,24 @@ loginBtn.addEventListener(
    SHOW DASHBOARD
 ========================= */
 
-async function showDashboard(){
+function isAuthorizedAdmin(user){
+  return Boolean(
+    user &&
+    user.email &&
+    user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+  );
+}
+
+async function showDashboard(user){
+
+  if(!isAuthorizedAdmin(user)){
+    await supabaseClient.auth.signOut();
+    dashboard.style.display="none";
+    logoutBtn.style.display="none";
+    loginBox.style.display="block";
+    showLoginMessage("Access denied. This account is not authorized for the Admin Panel.");
+    return;
+  }
 
   loginBox.style.display =
     "none";
@@ -3096,7 +3113,7 @@ async function checkSession(){
     data.session.user
   ){
 
-    await showDashboard();
+    await showDashboard(data.session.user);
 
   }
 
