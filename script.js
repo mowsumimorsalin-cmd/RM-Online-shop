@@ -2995,11 +2995,11 @@ loadProductsFromSupabase();
   if(!artwork||!message)return;
   /* Slide the complete banner artwork in, hold, then out; the click area travels with it. */
   artwork.animate([
-    {transform:"translateX(105%)",opacity:0,offset:0},
-    {transform:"translateX(0)",opacity:1,offset:.2},
-    {transform:"translateX(0)",opacity:1,offset:.7},
-    {transform:"translateX(-105%)",opacity:0,offset:1}
-  ],{duration:6500,iterations:Infinity,easing:"ease-in-out"});
+    {transform:"translateX(110%)",opacity:0,offset:0},
+    {transform:"translateX(0)",opacity:1,offset:.10},
+    {transform:"translateX(0)",opacity:1,offset:.80},
+    {transform:"translateX(-110%)",opacity:0,offset:1}
+  ],{duration:4300,iterations:Infinity,easing:"linear"});
   let current=0;
   let activeAnimation=null;
   function playSlogan(){
