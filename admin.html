@@ -1088,9 +1088,16 @@ saveNewAdminPassword.addEventListener("click",async function(){
   }
   saveNewAdminPassword.disabled=true;
   saveNewAdminPassword.textContent="Updating...";
-  const {error}=await supabaseClient.auth.updateUser({password:newPassword});
-  if(error){
-    showRecoveryMessage("Password update failed. The recovery link may have expired. Request a new link and try again.",true);
+  try{
+    const {error}=await supabaseClient.auth.updateUser({password:newPassword});
+    if(error){
+      showRecoveryMessage("Password update failed: "+error.message+" (Supabase error: "+(error.code||"no code")+")",true);
+      saveNewAdminPassword.disabled=false;
+      saveNewAdminPassword.textContent="Save New Password";
+      return;
+    }
+  }catch(err){
+    showRecoveryMessage("Password update failed: "+(err.message||String(err)),true);
     saveNewAdminPassword.disabled=false;
     saveNewAdminPassword.textContent="Save New Password";
     return;
