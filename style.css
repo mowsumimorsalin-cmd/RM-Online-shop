@@ -2117,3 +2117,37 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   #rmWatchMarquee .rm-banner-message-rail{height:44px!important}
   #rmWatchMarquee .rm-banner-message{font-size:10px!important;letter-spacing:.5px!important;padding:0 6px!important}
 }
+
+
+/* Banner visibility override: keep all three slogan slides visible and animated. */
+#rmWatchMarquee .rm-banner-message-rail .rm-banner-message,
+#rmWatchMarquee .rm-banner-message-rail .rm-banner-message:not(:first-child){
+  display:flex!important;
+  animation-name:rmSloganSlide!important;
+  animation-duration:10.8s!important;
+  animation-timing-function:linear!important;
+  animation-iteration-count:infinite!important;
+}
+#rmWatchMarquee .rm-banner-message-rail .rm-banner-message:nth-child(1){animation-delay:0s!important}
+#rmWatchMarquee .rm-banner-message-rail .rm-banner-message:nth-child(2){animation-delay:-3.6s!important}
+#rmWatchMarquee .rm-banner-message-rail .rm-banner-message:nth-child(3){animation-delay:-7.2s!important}
+@media(prefers-reduced-motion:reduce){
+  #rmWatchMarquee .rm-banner-message-rail .rm-banner-message,
+  #rmWatchMarquee .rm-banner-message-rail .rm-banner-message:not(:first-child){
+    animation-name:rmSloganSlide!important;
+    animation-duration:10.8s!important;
+    animation-iteration-count:infinite!important;
+  }
+}
+/* Shorter banner height; retain full width and crop only excess top/bottom. */
+#rmWatchMarquee .rm-watch-marquee-item>img{
+  width:100%!important;
+  height:clamp(220px,36vw,470px)!important;
+  object-fit:cover!important;
+  object-position:center 50%!important;
+}
+@media(max-width:700px){
+  #rmWatchMarquee .rm-watch-marquee-item>img{
+    height:clamp(180px,48vw,270px)!important;
+  }
+}
