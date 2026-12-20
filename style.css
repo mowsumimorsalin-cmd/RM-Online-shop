@@ -2345,3 +2345,25 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   0%,100%{opacity:.45;transform:scale(.985)}
   50%{opacity:1;transform:scale(1.025)}
 }
+
+/* Corrected against the actual 1648x912 banner artwork:
+   the printed Order Now button sits at x=5.5%, y=70%, w=25%, h=10%. */
+#rmWatchMarquee .rm-banner-order-hotspot{
+  left:5.5%!important;top:70%!important;width:25%!important;height:10%!important;
+  position:absolute!important;display:block!important;box-sizing:border-box!important;
+  z-index:40!important;padding:0!important;margin:0!important;border:0!important;
+  border-radius:999px!important;background:transparent!important;
+  color:transparent!important;font-size:0!important;line-height:0!important;
+  box-shadow:none!important;animation:rmOrderAreaPulse 1.05s ease-in-out infinite!important;
+}
+#rmWatchMarquee .rm-banner-order-hotspot::after{
+  content:""!important;position:absolute!important;inset:-3px!important;
+  border:2px solid rgba(255,222,145,.98)!important;border-radius:999px!important;
+  box-shadow:0 0 12px rgba(255,210,100,.75),inset 0 0 7px rgba(255,255,255,.2)!important;
+  pointer-events:none!important;animation:rmOrderRingPulse 1.05s ease-in-out infinite!important;
+}
+@media(max-width:700px){
+  #rmWatchMarquee .rm-banner-order-hotspot{
+    left:5.5%!important;top:70%!important;width:25%!important;height:10%!important;
+  }
+}
