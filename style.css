@@ -2017,3 +2017,103 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   max-height:none!important;
   object-fit:fill!important;
 }
+
+
+/* Final homepage banner layout and slogan animation correction. */
+#rmWatchMarquee{
+  width:100%!important;
+  max-width:none!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0 auto!important;
+  overflow:hidden!important;
+  background:#061b35!important;
+  border:0!important;
+}
+#rmWatchMarquee .rm-watch-marquee-viewport,
+#rmWatchMarquee .rm-watch-marquee-track{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  transform:none!important;
+  animation:none!important;
+}
+#rmWatchMarquee .rm-watch-marquee-item,
+#rmWatchMarquee .rm-watch-marquee-item.is-active{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  min-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0!important;
+  transform:none!important;
+  animation:none!important;
+  background:#061b35!important;
+}
+#rmWatchMarquee .rm-watch-marquee-item>img{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  height:clamp(230px,42vw,560px)!important;
+  max-height:none!important;
+  min-height:0!important;
+  margin:0!important;
+  object-fit:fill!important;
+  object-position:center!important;
+  border:0!important;
+  border-radius:0!important;
+}
+/* Keep the banner artwork visible; animate the slogans one after another. */
+#rmWatchMarquee .rm-banner-message-rail{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  height:54px!important;
+  margin:0!important;
+  overflow:hidden!important;
+  background:linear-gradient(105deg,#061b35 0%,#123b5b 50%,#061b35 100%)!important;
+  border-top:1px solid rgba(229,196,126,.7)!important;
+  border-bottom:1px solid rgba(229,196,126,.7)!important;
+}
+#rmWatchMarquee .rm-banner-message{
+  position:absolute!important;
+  inset:0 auto 0 0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:100%!important;
+  padding:0 12px!important;
+  box-sizing:border-box!important;
+  color:#f6d99f!important;
+  font-size:clamp(12px,1.6vw,19px)!important;
+  font-weight:800!important;
+  letter-spacing:clamp(.7px,.2vw,2px)!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  opacity:0!important;
+  transform:translateX(105%)!important;
+  animation:rmSloganSlide 10.8s linear infinite!important;
+  will-change:transform,opacity;
+}
+#rmWatchMarquee .rm-banner-message:nth-child(1){animation-delay:0s!important}
+#rmWatchMarquee .rm-banner-message:nth-child(2){animation-delay:-3.6s!important}
+#rmWatchMarquee .rm-banner-message:nth-child(3){animation-delay:-7.2s!important}
+@keyframes rmSloganSlide{
+  0%{opacity:0;transform:translateX(105%)}
+  5%{opacity:1;transform:translateX(0)}
+  27%{opacity:1;transform:translateX(0)}
+  33.333%{opacity:0;transform:translateX(-105%)}
+  33.334%,100%{opacity:0;transform:translateX(-105%)}
+}
+@media(max-width:700px){
+  #rmWatchMarquee .rm-watch-marquee-item>img{height:clamp(190px,54vw,310px)!important}
+  #rmWatchMarquee .rm-banner-message-rail{height:44px!important}
+  #rmWatchMarquee .rm-banner-message{font-size:10px!important;letter-spacing:.5px!important;padding:0 6px!important}
+}
