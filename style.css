@@ -2201,7 +2201,7 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   #rmWatchMarquee .rm-watch-marquee-item>img{height:clamp(180px,48vw,270px)!important}
 }
 
-/* RM hero final layout: never crop the uploaded watch artwork. */
+/* RM hero correction: keep the supplied artwork intact and make its printed CTA clickable. */
 #rmWatchMarquee{width:100%!important;overflow:hidden!important;margin:0 auto!important}
 #rmWatchMarquee .rm-watch-marquee-viewport,
 #rmWatchMarquee .rm-watch-marquee-track,
@@ -2214,18 +2214,19 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   display:block!important;width:100%!important;height:auto!important;max-width:none!important;
   max-height:none!important;min-height:0!important;object-fit:contain!important;object-position:center!important;
 }
-#rmWatchMarquee .rm-banner-order-cta{
-  position:absolute!important;left:5.5%!important;bottom:7%!important;z-index:5!important;
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;
-  min-height:48px!important;padding:10px 25px!important;border:2px solid #ffe3a0!important;border-radius:999px!important;
-  background:linear-gradient(180deg,#ff3548 0%,#c90020 100%)!important;color:#fff!important;
-  box-shadow:0 7px 0 #790016,0 10px 24px rgba(0,0,0,.35)!important;
-  font-size:clamp(13px,1.35vw,19px)!important;font-weight:900!important;letter-spacing:1px!important;
-  line-height:1!important;text-decoration:none!important;white-space:nowrap!important;
-  animation:rmOrderNowBounce 1.15s ease-in-out infinite!important;
+#rmWatchMarquee .rm-banner-order-hotspot{
+  position:absolute!important;left:5.5%!important;top:84%!important;width:25%!important;height:12%!important;
+  z-index:5!important;display:block!important;border-radius:40px!important;
+  background:transparent!important;outline:2px solid rgba(255,255,255,.0)!important;
+  animation:rmOrderHotspotPulse 1.15s ease-in-out infinite!important;
 }
-#rmWatchMarquee .rm-banner-order-cta span{font-size:1.35em!important}
-#rmWatchMarquee .rm-banner-order-cta:hover{filter:brightness(1.12)!important}
+#rmWatchMarquee .rm-banner-order-hotspot:focus-visible{
+  outline:3px solid #ffe3a0!important;outline-offset:3px!important;
+}
+@keyframes rmOrderHotspotPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(255,220,120,0);transform:scale(1)}
+  50%{box-shadow:0 0 0 7px rgba(255,220,120,.25);transform:scale(1.025)}
+}
 #rmWatchMarquee .rm-banner-message-rail{
   position:relative!important;display:block!important;width:100%!important;height:48px!important;
   margin:0!important;overflow:hidden!important;
@@ -2239,12 +2240,8 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
   letter-spacing:clamp(.7px,.2vw,2px)!important;text-align:center!important;white-space:nowrap!important;
   will-change:transform,opacity;
 }
-@keyframes rmOrderNowBounce{
-  0%,100%{transform:translateY(0) scale(1)}
-  50%{transform:translateY(-9px) scale(1.045)}
-}
 @media(max-width:700px){
-  #rmWatchMarquee .rm-banner-order-cta{left:4%!important;bottom:6%!important;min-height:34px!important;padding:7px 13px!important;gap:6px!important;font-size:11px!important;letter-spacing:.5px!important;box-shadow:0 4px 0 #790016,0 6px 14px rgba(0,0,0,.3)!important}
+  #rmWatchMarquee .rm-banner-order-hotspot{left:5%!important;top:84%!important;width:27%!important;height:12%!important}
   #rmWatchMarquee .rm-banner-message-rail{height:42px!important}
   #rmWatchMarquee .rm-banner-message-rail>.rm-banner-js-message{font-size:10px!important;letter-spacing:.5px!important;padding:0 6px!important}
 }
