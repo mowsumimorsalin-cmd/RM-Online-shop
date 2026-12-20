@@ -2367,3 +2367,40 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
     left:5.5%!important;top:70%!important;width:25%!important;height:10%!important;
   }
 }
+
+/* Final CTA: cover the artwork's printed button precisely so only ONE button is visible. */
+#rmWatchMarquee .rm-banner-artwork{position:relative!important}
+#rmWatchMarquee .rm-banner-order-hotspot{
+  position:absolute!important;left:12.3%!important;top:30.2%!important;
+  width:54%!important;height:20.2%!important;z-index:60!important;
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:clamp(5px,1.1vw,14px)!important;padding:0 3%!important;margin:0!important;
+  overflow:hidden!important;border:2px solid #fff!important;border-radius:999px!important;
+  background:linear-gradient(180deg,#ff263c 0%,#e90022 55%,#b90020 100%)!important;
+  color:#fff!important;text-decoration:none!important;font-family:Arial,sans-serif!important;
+  font-size:clamp(15px,3.1vw,42px)!important;font-weight:800!important;
+  letter-spacing:-.4px!important;line-height:1!important;text-shadow:0 1px 2px rgba(90,0,0,.35)!important;
+  box-shadow:0 3px 9px rgba(0,0,0,.28),inset 0 1px 2px rgba(255,255,255,.35)!important;
+  transform-origin:center!important;animation:rmSingleOrderNowBounce 1.05s ease-in-out infinite!important;
+}
+#rmWatchMarquee .rm-banner-order-hotspot .rm-order-cart{
+  display:inline-block!important;font-size:.9em!important;line-height:1!important;
+}
+#rmWatchMarquee .rm-banner-order-hotspot .rm-order-arrow{
+  display:inline-block!important;font-size:1.35em!important;line-height:.7!important;
+  animation:rmSingleOrderArrow .65s ease-in-out infinite alternate!important;
+}
+@keyframes rmSingleOrderNowBounce{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-5px) scale(1.025)}
+}
+@keyframes rmSingleOrderArrow{
+  from{transform:translateX(0)}
+  to{transform:translateX(4px)}
+}
+@media(max-width:700px){
+  #rmWatchMarquee .rm-banner-order-hotspot{
+    left:12.3%!important;top:30.2%!important;width:54%!important;height:20.2%!important;
+    font-size:clamp(13px,3.2vw,21px)!important;border-width:1px!important;gap:4px!important;
+  }
+}
