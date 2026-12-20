@@ -614,9 +614,15 @@ label{
     <h3 style="margin:0 0 8px">Set a New Password</h3>
     <p style="color:#666;font-size:13px">Use at least 12 characters. Do not reuse an old password.</p>
     <label for="newAdminPassword">New Password</label>
-    <input id="newAdminPassword" type="password" autocomplete="new-password" minlength="12" placeholder="At least 12 characters">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <input id="newAdminPassword" type="password" autocomplete="new-password" minlength="12" placeholder="At least 12 characters" style="flex:1;min-width:0;margin:0">
+      <button type="button" class="toggle-password-visibility" data-target="newAdminPassword" aria-label="Show new password" aria-pressed="false" style="padding:10px 12px;background:#eef2f7;color:#1f2937;border:1px solid #d1d5db;border-radius:8px">Show</button>
+    </div>
     <label for="confirmAdminPassword">Confirm New Password</label>
-    <input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="12" placeholder="Enter the new password again">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="12" placeholder="Enter the new password again" style="flex:1;min-width:0;margin:0">
+      <button type="button" class="toggle-password-visibility" data-target="confirmAdminPassword" aria-label="Show confirm password" aria-pressed="false" style="padding:10px 12px;background:#eef2f7;color:#1f2937;border:1px solid #d1d5db;border-radius:8px">Show</button>
+    </div>
     <button type="button" id="saveNewAdminPassword" class="login-btn">Save New Password</button>
     <div id="passwordRecoveryMessage" class="message" aria-live="polite"></div>
   </div>
@@ -1057,6 +1063,18 @@ function showRecoveryMessage(message, isError=false){
 const forgotPasswordBtn=document.getElementById("forgotPasswordBtn");
 const passwordRecoveryPanel=document.getElementById("passwordRecoveryPanel");
 const saveNewAdminPassword=document.getElementById("saveNewAdminPassword");
+
+document.querySelectorAll(".toggle-password-visibility").forEach(function(button){
+  button.addEventListener("click",function(){
+    const field=document.getElementById(button.dataset.target);
+    if(!field) return;
+    const show=field.type==="password";
+    field.type=show?"text":"password";
+    button.textContent=show?"Hide":"Show";
+    button.setAttribute("aria-label",(show?"Hide ":"Show ")+(button.dataset.target==="newAdminPassword"?"new password":"confirm password"));
+    button.setAttribute("aria-pressed",show?"true":"false");
+  });
+});
 
 forgotPasswordBtn.addEventListener("click", async function(){
   forgotPasswordBtn.disabled=true;
