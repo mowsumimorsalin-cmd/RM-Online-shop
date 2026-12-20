@@ -594,10 +594,27 @@ label{
     Login
   </button>
 
+  <div style="text-align:right;margin-top:12px">
+    <button type="button" id="forgotPasswordBtn" style="background:transparent;color:#174ea6;padding:4px 0;text-decoration:underline">
+      Forgot Password?
+    </button>
+  </div>
+
   <div
     id="loginMessage"
     class="message"
   ></div>
+
+  <div id="passwordRecoveryPanel" style="display:none;margin-top:18px;padding-top:16px;border-top:1px solid #e5e7eb">
+    <h3 style="margin:0 0 8px">Set a New Password</h3>
+    <p style="color:#666;font-size:13px">Use at least 12 characters. Do not reuse an old password.</p>
+    <label for="newAdminPassword">New Password</label>
+    <input id="newAdminPassword" type="password" autocomplete="new-password" minlength="12" placeholder="At least 12 characters">
+    <label for="confirmAdminPassword">Confirm New Password</label>
+    <input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="12" placeholder="Enter the new password again">
+    <button type="button" id="saveNewAdminPassword" class="login-btn">Save New Password</button>
+    <div id="passwordRecoveryMessage" class="message" aria-live="polite"></div>
+  </div>
 
 </div>
 
@@ -1024,6 +1041,67 @@ function showLoginMessage(
     "block";
 
 }
+
+function showRecoveryMessage(message, isError=false){
+  const box=document.getElementById("passwordRecoveryMessage");
+  box.textContent=message;
+  box.className="message "+(isError?"error":"success");
+  box.style.display="block";
+}
+
+const forgotPasswordBtn=document.getElementById("forgotPasswordBtn");
+const passwordRecoveryPanel=document.getElementById("passwordRecoveryPanel");
+const saveNewAdminPassword=document.getElementById("saveNewAdminPassword");
+
+forgotPasswordBtn.addEventListener("click", async function(){
+  forgotPasswordBtn.disabled=true;
+  forgotPasswordBtn.textContent="Sending recovery email...";
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(ADMIN_EMAIL,{
+    redirectTo:"https://mowsumimorsalin-cmd.github.io/RM-Online-shop/admin.html"
+  });
+  forgotPasswordBtn.disabled=false;
+  forgotPasswordBtn.textContent="Forgot Password?";
+  if(error){
+    showLoginMessage("Recovery email could not be sent. Please try again later or check the Supabase email configuration.");
+    return;
+  }
+  loginMessage.className="message success";
+  loginMessage.textContent="If the admin recovery email is configured correctly, a password reset link will be sent to the registered admin email. Check Inbox and Spam.";
+  loginMessage.style.display="block";
+});
+
+saveNewAdminPassword.addEventListener("click",async function(){
+  const newPassword=document.getElementById("newAdminPassword").value;
+  const confirmPassword=document.getElementById("confirmAdminPassword").value;
+  if(newPassword.length<12){
+    showRecoveryMessage("Password must be at least 12 characters long.",true);
+    return;
+  }
+  if(newPassword!==confirmPassword){
+    showRecoveryMessage("The two passwords do not match.",true);
+    return;
+  }
+  saveNewAdminPassword.disabled=true;
+  saveNewAdminPassword.textContent="Updating...";
+  const {error}=await supabaseClient.auth.updateUser({password:newPassword});
+  if(error){
+    showRecoveryMessage("Password update failed. The recovery link may have expired. Request a new link and try again.",true);
+    saveNewAdminPassword.disabled=false;
+    saveNewAdminPassword.textContent="Save New Password";
+    return;
+  }
+  await supabaseClient.auth.signOut();
+  document.getElementById("newAdminPassword").value="";
+  document.getElementById("confirmAdminPassword").value="";
+  passwordRecoveryPanel.style.display="none";
+  loginBox.style.display="block";
+  dashboard.style.display="none";
+  loginMessage.className="message success";
+  loginMessage.textContent="Your password has been updated. Please sign in using your new password.";
+  loginMessage.style.display="block";
+  saveNewAdminPassword.disabled=false;
+  saveNewAdminPassword.textContent="Save New Password";
+});
 
 
 /* =========================
@@ -2949,7 +3027,25 @@ function escapeHtml(
    CHECK LOGIN SESSION
 ========================= */
 
+let isPasswordRecoveryFlow =
+  new URLSearchParams(window.location.search).get("type")==="recovery" ||
+  window.location.hash.includes("type=recovery");
+
+supabaseClient.auth.onAuthStateChange(async function(event, session){
+  if(event==="PASSWORD_RECOVERY"){
+    isPasswordRecoveryFlow=true;
+    dashboard.style.display="none";
+    logoutBtn.style.display="none";
+    loginBox.style.display="block";
+    passwordRecoveryPanel.style.display="block";
+    loginMessage.style.display="none";
+    document.getElementById("newAdminPassword").focus();
+  }
+});
+
 async function checkSession(){
+
+  if(isPasswordRecoveryFlow) return;
 
   const {
     data
