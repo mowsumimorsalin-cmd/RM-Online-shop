@@ -2977,7 +2977,7 @@ loadProductsFromSupabase();
 
 
 
-/* RM homepage hero: one static artwork with a real JS-driven slogan slider. */
+/* RM homepage hero: full artwork, rotating slogans and animated shop CTA. */
 (function(){
   const root=document.getElementById("rmWatchMarquee");
   if(!root)return;
@@ -2988,11 +2988,10 @@ loadProductsFromSupabase();
     "DISCOVER YOUR PERFECT WATCH.",
     "YOUR TRUSTED SHOPPING DESTINATION."
   ];
-  track.innerHTML='<article class="rm-watch-marquee-item is-active" aria-hidden="false"><img src="assets/Timeless%20Omega%20Seamaster%20Showcase.png" alt="Premium watch collection at RM Online Shop" loading="eager"><div class="rm-banner-message-rail" aria-label="RM Online Shop messages"><span class="rm-banner-js-message"></span></div></article>';
+  track.innerHTML='<article class="rm-watch-marquee-item is-active" aria-hidden="false"><div class="rm-banner-artwork"><img src="assets/Timeless%20Omega%20Seamaster%20Showcase.png" alt="Omega Seamaster inspired watch collection showcase at RM Online Shop" loading="eager"><a class="rm-banner-order-cta" href="#products" aria-label="Order now and browse watches">ORDER NOW <span aria-hidden="true">→</span></a></div><div class="rm-banner-message-rail" aria-label="RM Online Shop messages"><span class="rm-banner-js-message"></span></div></article>';
   root.classList.remove("has-multiple-slides");
-  const rail=root.querySelector(".rm-banner-message-rail");
   const message=root.querySelector(".rm-banner-js-message");
-  if(!rail||!message)return;
+  if(!message)return;
   let current=0;
   let activeAnimation=null;
   function playSlogan(){
@@ -3010,115 +3009,4 @@ loadProductsFromSupabase();
     };
   }
   playSlogan();
-})();
-/* =========================================================
-   CUSTOMER REVIEWS — only admin-approved reviews are public
-========================================================= */
-async function rmLoadProductReviews(productId) {
-  const list = document.querySelector("#rmReviewList");
-  const summary = document.querySelector("#rmReviewSummary");
-  const form = document.querySelector("#rmReviewForm");
-  if (!list || !summary || !form) return;
-  try {
-    const { data, error } = await supabaseClient
-      .from("reviews").select("id,customer_name,rating,review_text,created_at")
-      .eq("product_id", productId).eq("approved", true)
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    const reviews = Array.isArray(data) ? data : [];
-    if (!reviews.length) {
-      summary.textContent = "No reviews yet";
-      list.innerHTML = '<p class="rm-review-empty">Be the first to share an honest review.</p>';
-    } else {
-      const average = reviews.reduce((sum, item) => sum + Number(item.rating || 0), 0) / reviews.length;
-      summary.textContent = average.toFixed(1) + " / 5 · " + reviews.length + (reviews.length === 1 ? " review" : " reviews");
-      list.innerHTML = reviews.map(item => {
-        const name = escapeProductText(item.customer_name || "Customer");
-        const review = escapeProductText(item.review_text || "");
-        const stars = "★".repeat(Math.max(0, Math.min(5, Number(item.rating) || 0))) + "☆".repeat(5 - Math.max(0, Math.min(5, Number(item.rating) || 0)));
-        const date = item.created_at ? new Date(item.created_at).toLocaleDateString("en-GB") : "";
-        return '<article class="rm-review-card"><div class="rm-review-card-top"><strong>' + name + '</strong><span class="rm-review-stars">' + stars + '</span></div><p>' + review.replace(/\n/g, "<br>") + '</p><small>' + date + '</small></article>';
-      }).join("");
-    }
-  } catch (error) {
-    console.error("Review load error:", error);
-    summary.textContent = "Reviews unavailable";
-    list.innerHTML = '<p class="rm-review-empty">Reviews could not be loaded right now.</p>';
-  }
-  if (form.dataset.bound === "true") return;
-  form.dataset.bound = "true";
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    const nameInput = form.querySelector("#rmReviewName");
-    const ratingInput = form.querySelector("#rmReviewRating");
-    const textInput = form.querySelector("#rmReviewText");
-    const submit = form.querySelector("#rmSubmitReview");
-    const message = form.querySelector("#rmReviewMessage");
-    const name = nameInput.value.trim();
-    const reviewText = textInput.value.trim();
-    const rating = Number(ratingInput.value);
-    if (!name || !reviewText || !Number.isInteger(rating) || rating < 1 || rating > 5) {
-      message.textContent = "Please complete all review fields.";
-      return;
-    }
-    submit.disabled = true;
-    submit.textContent = "Submitting...";
-    message.textContent = "";
-    try {
-      const { error } = await supabaseClient.from("reviews").insert({
-        product_id: productId, customer_name: name, rating, review_text: reviewText, approved: false
-      });
-      if (error) throw error;
-      form.reset();
-      message.textContent = "Thank you. Your review has been submitted and will appear after admin approval.";
-    } catch (error) {
-      console.error("Review submit error:", error);
-      message.textContent = "Could not submit your review: " + (error.message || "Please try again.");
-    } finally {
-      submit.disabled = false;
-      submit.textContent = "Submit Review";
-    }
-  });
-}
-
- 
-/* Welcome display: show on every fresh website entry / page load */
-(function initRMWelcomeEveryVisit(){
-  const overlay=document.getElementById("rmWelcomeOverlay");
-  if(!overlay) return;
-  const closeButton=document.getElementById("rmWelcomeClose");
-  const exploreLink=document.getElementById("rmWelcomeExplore");
-  let closed=false;
-  let autoCloseTimer=null;
-
-  function closeWelcome(){
-    if(closed) return;
-    closed=true;
-    if(autoCloseTimer) window.clearTimeout(autoCloseTimer);
-    overlay.classList.remove("is-visible");
-    overlay.setAttribute("aria-hidden","true");
-    document.removeEventListener("keydown",onKeyDown);
-    window.setTimeout(()=>{overlay.style.display="none";},380);
-  }
-
-  function onKeyDown(event){
-    if(event.key==="Escape") closeWelcome();
-  }
-
-  window.setTimeout(()=>{
-    if(closed) return;
-    overlay.style.display="grid";
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      overlay.classList.add("is-visible");
-      overlay.setAttribute("aria-hidden","false");
-      autoCloseTimer=window.setTimeout(closeWelcome,5000);
-    }));
-    document.addEventListener("keydown",onKeyDown);
-  },1200);
-
-  closeButton?.addEventListener("click",closeWelcome);
-  overlay.addEventListener("click",event=>{
-    if(event.target===overlay) closeWelcome();
-  });
-  exploreLink?.addEventListener("click",closeWelcome);
 })();
