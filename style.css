@@ -2453,3 +2453,19 @@ footer{background:#762b49!important;color:#fff}footer a{color:#ffe3ec!important}
     touch-action: manipulation;
   }
 }
+
+/* Keep the RM slogan visible at the top while the page is scrolled. */
+.topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1001 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+.topbar-marquee {
+  overflow: hidden !important;
+  white-space: nowrap !important;
+}
+.header {
+  top: 36px !important;
+}
