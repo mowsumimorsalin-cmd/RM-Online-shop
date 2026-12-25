@@ -3056,3 +3056,30 @@ loadProductsFromSupabase();
     if (event.key === "Escape") closeMenu();
   });
 })();
+
+/* RM welcome message: show on every page load, including refresh. */
+(function () {
+  const overlay = document.getElementById("rmWelcomeOverlay");
+  const closeButton = document.getElementById("rmWelcomeClose");
+  const exploreLink = document.getElementById("rmWelcomeExplore");
+  if (!overlay) return;
+
+  let closeTimer;
+
+  function closeWelcome() {
+    overlay.classList.remove("is-visible");
+    overlay.setAttribute("aria-hidden", "true");
+    if (closeTimer) window.clearTimeout(closeTimer);
+  }
+
+  function showWelcome() {
+    overlay.classList.add("is-visible");
+    overlay.setAttribute("aria-hidden", "false");
+    closeTimer = window.setTimeout(closeWelcome, 5000);
+  }
+
+  if (closeButton) closeButton.addEventListener("click", closeWelcome);
+  if (exploreLink) exploreLink.addEventListener("click", closeWelcome);
+
+  showWelcome();
+})();
